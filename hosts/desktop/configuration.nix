@@ -28,7 +28,7 @@
     ../../nixos/media-monitor.nix
     ../../nixos/wol.nix
     ../../nixos/flatpak.nix
-    ../../nixos/auto-shutdown.nix
+    # ../../nixos/auto-shutdown.nix
     ../../nixos/sops.nix
     # ../../nixos/nvix.nix
     # ../../nixos/ventoy.nix # For USB flashing, to start `ventoy-gui` the `.desktop` doesnt work for me.

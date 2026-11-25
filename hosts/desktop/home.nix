@@ -29,6 +29,7 @@
     ../../home/programs/nnn
     ../../home/programs/librewolf
     ../../home/programs/misc
+    ../../home/programs/claude-code
     # ../../home/programs/nvix
 
     ## ../../home/programs/aversion
