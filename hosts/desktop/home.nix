@@ -82,6 +82,7 @@
         # Dev
         uv
         reptyr
+        bun
 
         # Utils
         zip
