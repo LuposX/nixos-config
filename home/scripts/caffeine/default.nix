@@ -35,6 +35,13 @@ in {
     '')
 
     (pkgs.writeShellScriptBin "caffeine" ''
+      # Fish login shells don't inherit WAYLAND_DISPLAY, so `noctalia msg` can't
+      # find its socket. Fall back to the value the systemd user manager has.
+      if [ -z "$WAYLAND_DISPLAY" ]; then
+        WAYLAND_DISPLAY="$(systemctl --user show-environment 2>/dev/null | sed -n 's/^WAYLAND_DISPLAY=//p')"
+        export WAYLAND_DISPLAY
+      fi
+
       state() {
         cat ${stateFile} 2>/dev/null
       }
