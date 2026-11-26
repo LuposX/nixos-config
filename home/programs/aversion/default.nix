@@ -47,7 +47,7 @@
     blocked_applications = [];
     # substrings matched (case-insensitive) against the focused window title,
     # e.g. "youtube" matches "YouTube - Zen Twilight"
-    blocked_title_substrings = ["youtube" "reddit" "moviejoy" "yandex" "f95zone" "pornhub" "comix" "archiveofourown" "ao3" "Kick" "Destiny" "scribblehub" "9gag" "aznude" "1flex" "tbcpl"];
+    blocked_title_substrings = ["youtube" "reddit" "moviejoy" "yandex" "f95zone" "pornhub" "comix" "archiveofourown" "ao3" "Kick" "Destiny" "scribblehub" "9gag" "aznude" "tbcpl"];
     # intervention durations per attempt: 1st, 2nd, 3rd, 4th; 5th+ uses the last
     durations = [10 30 120 240];
     # temporary access granted for "I need this for work"
@@ -114,9 +114,11 @@ in {
       (pkgs.formats.toml {}).generate
       "config.toml"
       (lib.recursiveUpdate defaultSettings
-        (if cfg.disableAt == null
-         then cfg.settings
-         else lib.recursiveUpdate {disable_at = cfg.disableAt;} cfg.settings));
+        (
+          if cfg.disableAt == null
+          then cfg.settings
+          else lib.recursiveUpdate {disable_at = cfg.disableAt;} cfg.settings
+        ));
 
     systemd.user.services.aversion-daemon = {
       Unit = {
