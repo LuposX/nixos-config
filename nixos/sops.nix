@@ -23,15 +23,17 @@
     # Personal Marginalia Search API key (https://about.marginalia-search.com/
     # article/api/). SearXNG takes a single environmentFile, so the raw
     # searxng-env secret and this key are combined into one env file by the
-    # template below (placeholder syntax: ${name} = value of that secret).
+    # template below. Placeholders: sops-nix (since it replaced the old
+    # ${name} syntax) exposes each secret's value marker as
+    # sops.placeholder.<name>; sops-install-secrets swaps it for the value.
     secrets."marginalia-api-key" = {
       format = "yaml";
     };
 
     templates."searxng-env-file" = {
       content = ''
-        ''${searxng-env}
-        MARGINALIA_API_KEY=''${marginalia-api-key}
+        ${config.sops.placeholder."searxng-env"}
+        MARGINALIA_API_KEY=${config.sops.placeholder."marginalia-api-key"}
       '';
     };
 
