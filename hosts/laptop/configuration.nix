@@ -22,6 +22,7 @@
     ../../nixos/kdeconnect.nix
     ../../nixos/blockedsites.nix
     ../../nixos/media-monitor.nix
+    ../../nixos/papers-bindmount.nix
     ../../nixos/netbird.nix
     ../../nixos/flatpak.nix
     ../../nixos/pi.nix
