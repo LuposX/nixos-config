@@ -25,6 +25,7 @@ in {
     name = mountPoint;
     value = {
       device = realPapers;
+      fsType = "none"; # required for bind mounts
       options = ["bind"];
     };
   }) paperMountPoints);
