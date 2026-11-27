@@ -44,8 +44,9 @@ in {
     # Built-in HTTP server — lightweight, no Nginx/uWSGI needed for local use
     configureUwsgi = false;
 
-    # Manage the secret key via sops-nix
-    environmentFile = config.sops.secrets."searxng-env".path;
+    # Manage the secret key via sops-nix. The template combines the raw
+    # searxng-env secret with the Marginalia API key (see nixos/sops.nix).
+    environmentFile = config.sops.templates."searxng-env-file".path;
 
     settings = {
       # Merge with SearXNG defaults
@@ -89,14 +90,32 @@ in {
       # independent crawls instead — Mojeek and Brave are the same indexes
       # Kagi licenses directly.
       engines = [
+        # Reseller indexes, explicitly enabled alongside the independents.
+        # duckduckgo = Bing reseller, yandex = its own index. Weighted down
+        # so the independents outrank them in the score merge.
+        { name = "duckduckgo"; disabled = false; weight = 0.75; }
+        { name = "yandex"; disabled = false; weight = 0.75; }
+
+        # Explicitly off: bing and duckduckgo share the Bing index, so bing
+        # is redundant (yahoo would be a third Bing — its results come from
+        # Microsoft under the 2009 search alliance); brave (2026: bot-checks
+        # and cloaks result URLs behind encrypted search.brave.com/go/v1
+        # redirects — the searxng engine emits hostless dead links, see
+        # upstream issue "Brave engine: every web result URL has no host";
+        # re-check on searxng updates); wikidata (entity cards only, not
+        # useful as a web engine here).
+        { name = "bing"; disabled = true; }
+        { name = "brave"; disabled = true; }
+        { name = "wikidata"; disabled = true; }
+
         # Independent indexes (no API key needed).
         # `inactive = false` is required for engines upstream has parked
         # (inactive: true in the default settings — mojeek: CAPTCHA wall,
         # marginalia: mid-API-migration); `disabled = false` alone won't
         # resurrect them.
-        { name = "mojeek"; disabled = false; inactive = false; }
-        { name = "mwmbl"; disabled = false; }
-        { name = "wiby"; disabled = false; }
+        { name = "mojeek"; disabled = false; inactive = false; weight = 1.5; }
+        { name = "mwmbl"; disabled = false; weight = 1.5; }
+        { name = "wiby"; disabled = false; weight = 1.5; }
 
         # Disabled on purpose (2026-11):
         #  - yep: api.yep.com now sits behind a Cloudflare bot-wall — the
@@ -107,14 +126,12 @@ in {
         #  - startpage: parked upstream (proof-of-work wall), and it's a
         #    Google reseller, which is what we want less of.
 
-        # Small web — Marginalia. For now this uses the shared public key
-        # (https://about.marginalia-search.com/article/api/): it works but is
-        # rate-limited across all users, so expect occasional per-request
-        # errors, and custom filters are not allowed on it. When you get a
-        # personal key, add to the sops searxng-env secret:
-        #   MARGINALIA_API_KEY=<key>
-        # and change "public" below to "$MARGINALIA_API_KEY".
-        { name = "marginalia"; disabled = false; inactive = false; api_key = "public"; }
+        # Small web — Marginalia, with the personal API key from
+        # secrets/common.yaml (marginalia-api-key). The key reaches SearXNG
+        # as the MARGINALIA_API_KEY env var via the sops template in
+        # nixos/sops.nix. No longer rate-limited across all users, and
+        # custom filters are allowed now (they are not on the public key).
+        { name = "marginalia"; disabled = false; inactive = false; api_key = "$MARGINALIA_API_KEY"; weight = 1.5; }
 
         # The Google scrape workaround is fragile and low-quality
         # (switched off upstream, revived via their custom-search widget).

@@ -20,6 +20,21 @@
       format = "yaml";
     };
 
+    # Personal Marginalia Search API key (https://about.marginalia-search.com/
+    # article/api/). SearXNG takes a single environmentFile, so the raw
+    # searxng-env secret and this key are combined into one env file by the
+    # template below (placeholder syntax: ${name} = value of that secret).
+    secrets."marginalia-api-key" = {
+      format = "yaml";
+    };
+
+    templates."searxng-env-file" = {
+      content = ''
+        ''${searxng-env}
+        MARGINALIA_API_KEY=''${marginalia-api-key}
+      '';
+    };
+
     secrets."hindsight-env" = {
       format = "yaml";
     };
