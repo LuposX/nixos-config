@@ -161,14 +161,26 @@ in {
         # Reset the canonical URL LibreWolf blanks out.
         "captivedetect.canonicalURL" = "http://detectportal.firefox.com/success.txt";
 
+        # Never try to restore a crashed session: no
+        # "Sorry. We're having trouble getting your pages back" screen.
+        "browser.sessionstore.resume_from_crash" = false;
+        "browser.startup.page" = 0; # 0 = blank page, never restore session
+
         # LibreWolf clears cookies on shutdown by default, which logs
         # everything out. Keep cookies/sessions between restarts.
         "privacy.sanitize.sanitizeOnShutdown" = false;
         "privacy.clearOnShutdown.cookies" = false;
         "privacy.clearOnShutdown.offlineApps" = false;
         "privacy.clearOnShutdown.siteSettings" = false;
-        # Keep cache/history clearing? Only cookies matter for logins;
-        # these stay at LibreWolf's defaults otherwise.
+        # Firefox >= 135 reads the _v2 prefs instead of the old ones;
+        # their defaults clear cookies + storage on shutdown. Set them
+        # too, so a prefs migration on a LibreWolf update can't re-arm
+        # the wipe (this is what logged everything out after rebuilds).
+        "privacy.clearOnShutdown_v2.cookiesAndStorage" = false;
+        "privacy.clearOnShutdown_v2.historyFormDataAndDownloads" = false;
+        "privacy.clearOnShutdown_v2.browsingHistoryAndDownloads" = false;
+        "privacy.clearOnShutdown_v2.cache" = false;
+        "privacy.clearOnShutdown_v2.siteSettings" = false;
       };
 
       bookmarks = {
@@ -230,6 +242,9 @@ in {
         "browser.startup.homepage" = "about:blank";
         "browser.startup.page" = 0; # blank page on startup
 
+        # Same as the default profile: never restore a crashed session.
+        "browser.sessionstore.resume_from_crash" = false;
+
         # Disable Pocket
         "extensions.pocket.enabled" = false;
 
@@ -239,6 +254,12 @@ in {
         "privacy.clearOnShutdown.cookies" = false;
         "privacy.clearOnShutdown.offlineApps" = false;
         "privacy.clearOnShutdown.siteSettings" = false;
+        # Same _v2 prefs as the default profile (see comment there).
+        "privacy.clearOnShutdown_v2.cookiesAndStorage" = false;
+        "privacy.clearOnShutdown_v2.historyFormDataAndDownloads" = false;
+        "privacy.clearOnShutdown_v2.browsingHistoryAndDownloads" = false;
+        "privacy.clearOnShutdown_v2.cache" = false;
+        "privacy.clearOnShutdown_v2.siteSettings" = false;
       };
 
       bookmarks = {

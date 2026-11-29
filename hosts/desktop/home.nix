@@ -19,6 +19,7 @@
     ../../home/programs/thunar
     ../../home/programs/vscode
     ../../home/programs/sioyek
+    # ../../home/programs/readest
     ../../home/programs/ssh
     ../../home/programs/spotify
     ../../home/programs/thunderbird

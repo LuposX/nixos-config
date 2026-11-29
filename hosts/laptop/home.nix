@@ -21,6 +21,7 @@
     ../../home/programs/vscode
     ../../home/programs/lean
     ../../home/programs/sioyek
+    # ../../home/programs/readest
     ../../home/programs/ssh
     ../../home/programs/spotify
     ../../home/programs/thunderbird
