@@ -30,6 +30,7 @@
     ../../home/programs/nnn
     ../../home/programs/librewolf
     ../../home/programs/misc
+    ../../home/programs/claude-code
     # ../../home/programs/nvix
 
     ## ../../home/programs/aversion
@@ -82,6 +83,7 @@
         # Dev
         uv
         reptyr
+        bun
 
         # Utils
         zip
@@ -150,6 +152,23 @@
       user = "ka_uynqx";
       identityFile = "~/.ssh/bwunicluster_id_ed25519";
       identitiesOnly = true;
+    };
+    # KIT ATIS student pool (needs the KIT VPN). The gateway accepts the
+    # key; the pool PCs only accept the password (home mounted at login).
+    "kit-gw i08fs1 i08fs1.informatik.kit.edu" = {
+      hostname = "i08fs1.informatik.kit.edu";
+      user = "s_schupp";
+      identityFile = "~/.ssh/kit_pool";
+      identitiesOnly = true;
+      addressFamily = "inet";
+    };
+    "i08pc*" = {
+      hostname = "%h.informatik.kit.edu";
+      user = "s_schupp";
+      proxyJump = "kit-gw";
+      identityFile = "~/.ssh/kit_pool";
+      identitiesOnly = true;
+      addressFamily = "inet";
     };
   };
 }

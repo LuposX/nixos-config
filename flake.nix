@@ -25,6 +25,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Claude Code (native binary). No `follows` on purpose: changing its
+    # nixpkgs input would change the derivation hash and miss the Cachix
+    # binary cache (https://claude-code.cachix.org).
+    claude-code.url = "github:sadjow/claude-code-nix";
+
     niri = {
       url = "github:sodiboo/niri-flake";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -35,6 +35,13 @@ in {
     '')
 
     (pkgs.writeShellScriptBin "caffeine" ''
+      # Fish login shells don't inherit WAYLAND_DISPLAY, so `noctalia msg` can't
+      # find its socket. Fall back to the value the systemd user manager has.
+      if [ -z "$WAYLAND_DISPLAY" ]; then
+        WAYLAND_DISPLAY="$(systemctl --user show-environment 2>/dev/null | sed -n 's/^WAYLAND_DISPLAY=//p')"
+        export WAYLAND_DISPLAY
+      fi
+
       state() {
         cat ${stateFile} 2>/dev/null
       }
@@ -58,14 +65,24 @@ in {
           ;;
       esac
 
+      # Only record the new state if noctalia actually applied it. Otherwise the
+      # state file would say "enabled" while the idle inhibitor is off.
       if [[ "$(state)" == "1" ]]; then
-        noctalia msg caffeine-disable >/dev/null 2>&1
-        echo "0" > ${stateFile}
-        echo "󰾪 caffeine disabled"
+        if noctalia msg caffeine-disable >/dev/null 2>&1; then
+          echo "0" > ${stateFile}
+          echo "󰾪 caffeine disabled"
+        else
+          echo "error: could not disable caffeine (is noctalia running?)" >&2
+          exit 1
+        fi
       else
-        noctalia msg caffeine-enable >/dev/null 2>&1
-        echo "1" > ${stateFile}
-        echo "󰅶 caffeine enabled"
+        if noctalia msg caffeine-enable >/dev/null 2>&1; then
+          echo "1" > ${stateFile}
+          echo "󰅶 caffeine enabled"
+        else
+          echo "error: could not enable caffeine (is noctalia running?)" >&2
+          exit 1
+        fi
       fi
     '')
   ];}
