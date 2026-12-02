@@ -2,7 +2,7 @@
 # Keyboard-driven, vim-like, with true keyboard text selection (visual mode)
 {
   pkgs,
-  config,
+  lib,
   ...
 }: {
   programs.sioyek = {
@@ -38,14 +38,14 @@
 
     # Preferences  →  ~/.config/sioyek/prefs_user.config
     config = {
-      # ── Clipboard ─────────────────────────────────────
-      selection_clipboard = "1"; # system clipboard (Ctrl+V), same as zathura
-
       # ── Behaviour ─────────────────────────────────────
+      # NOTE: scroll_step, selection_clipboard and synctex were removed in
+      # sioyek 2.0.0. Scrolling is controlled by vertical/horizontal_move_amount,
+      # copy commands go to the clipboard, and synctex is toggled with the
+      # `toggle_synctex` key (F4 by default).
       use_legacy_keybinds = "0"; # modern key parser (single-char binds)
       should_launch_new_window = "1"; # open new files in a new window
       super_fast_search = "1"; # indexed search (~50MB/1k pages RAM)
-      scroll_step = "120";
       vertical_move_amount = "1.0";
       horizontal_move_amount = "1.0";
       move_screen_ratio = "0.5"; # screen_down moves half a screen
@@ -57,7 +57,13 @@
       keyboard_select_font_size = "14"; # smaller labels for keyboard_select (v)
 
       # ── Synctex (LaTeX) ───────────────────────────────
-      synctex = "2"; # double-click to jump from PDF to source
+      # synctex is now always available; toggle it with `toggle_synctex` (F4)
+      # in sioyek instead of the old `synctex` config option.
+
+      # ── Stylix workaround ─────────────────────────────
+      # sioyek 2.0.0 requires 4-component colors for visual_mark_color, so a
+      # 6-digit hex from stylix fails to parse; append an alpha channel.
+      visual_mark_color = lib.mkForce "#3a2d22ff";
     };
   };
 }
