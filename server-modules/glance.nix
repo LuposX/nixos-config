@@ -392,6 +392,11 @@ in {
                           url = "https://torrent.${domain}";
                           icon = "sh:qbittorrent";
                         }
+                        {
+                          title = "Bazarr";
+                          url = "https://bazarr.${domain}";
+                          icon = "sh:bazarr";
+                        }
                       ];
                     }
                     {

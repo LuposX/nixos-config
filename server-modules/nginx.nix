@@ -65,6 +65,13 @@ in {
         '';
       };
     };
+    "bazarr.${domain}" = {
+      useACMEHost = "${domain}";
+      forceSSL = true;
+      locations."/" = {
+        proxyPass = "http://192.168.12.109:6767";
+      };
+    };
     "calibre.${domain}" = {
       useACMEHost = "${domain}";
       forceSSL = true;
