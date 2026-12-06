@@ -62,6 +62,7 @@ in {
         "https://vicinae.cachix.org"
         "https://nix-community.cachix.org"
         "https://claude-code.cachix.org"
+        "https://noctalia.cachix.org"
       ];
 
       trusted-public-keys = [
@@ -72,6 +73,7 @@ in {
         "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
         "claude-code.cachix.org-1:YeXf2aNu7UTX8Vwrze0za1WEDS+4DuI2kVeWEE4fsRk="
+        "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
       ];
     };
 
