@@ -38,6 +38,9 @@ in {
     allowUnfree = true;
     allowBroken = false;
 
+    # olm (encryption lib for nheko) is EOL upstream but still needed
+    permittedInsecurePackages = ["olm-3.2.16"];
+
     # gtk2 is flagged broken (removal planned for 27.05) but still builds.
     # lutris still ships it in its runtimeLibs, so downgrading to a warning
     # until lutris migrates to gtk3.

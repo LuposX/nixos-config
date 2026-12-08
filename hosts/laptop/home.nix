@@ -64,16 +64,7 @@
         # Apps
         wireguard-tools
         teams-for-linux
-        (fluffychat.overrideAttrs (old: {
-          # Workaround for broken LD_LIBRARY_PATH quoting in the wrapper:
-          # stray " chars make libsqlcipher.so unresolvable ("An error occured
-          # while init the app" toast on startup).
-          postFixup =
-            (old.postFixup or "")
-            + ''
-              sed -i '/LD_LIBRARY_PATH/s/"//g' $out/bin/fluffychat
-            '';
-        })) # matrix
+        nheko # matrix client (replaced fluffychat)
         signal-desktop
 
         # Dev
