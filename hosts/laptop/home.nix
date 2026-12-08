@@ -48,6 +48,7 @@
     #../../home/system/hyprlock
     # ../../home/system/swayidle
     ../../home/system/udiskie
+    ../../home/system/gvfs-cleanup
     # ../../home/system/clipman # Switched to Niri with wl-paste
 
     ./secrets # CHANGEME: You should probably remove this line, this is where I store my secrets
@@ -63,7 +64,16 @@
         # Apps
         wireguard-tools
         teams-for-linux
-        fluffychat # matrix
+        (fluffychat.overrideAttrs (old: {
+          # Workaround for broken LD_LIBRARY_PATH quoting in the wrapper:
+          # stray " chars make libsqlcipher.so unresolvable ("An error occured
+          # while init the app" toast on startup).
+          postFixup =
+            (old.postFixup or "")
+            + ''
+              sed -i '/LD_LIBRARY_PATH/s/"//g' $out/bin/fluffychat
+            '';
+        })) # matrix
         signal-desktop
 
         # Dev
