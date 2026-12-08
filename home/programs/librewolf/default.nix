@@ -133,6 +133,10 @@ in {
           id = "videospeed";
           pinned = false;
         };
+        "{b9db16a4-6edc-47ec-a1f4-b86292ed211d}" = {
+          id = "video-downloadhelper";
+          pinned = true;
+        };
         "webextension@metamask.io" = {
           id = "ether-metamask";
           pinned = false;
