@@ -5,10 +5,12 @@
   pkgsStable,
   ...
 }: let
-  # Ren'Py games under steam-run need libXmu/libGLU that are missing from the
-  # steam runtime; this wrapper injects them via LD_LIBRARY_PATH.
+  # Ren'Py/NW.js games under steam-run need libs missing from the steam
+  # runtime (libXmu, libGLU, nss, gtk3, ...); this wrapper injects them.
   steam-run-renpy = pkgs.writeShellScriptBin "steam-run-renpy" ''
-    exec ${pkgs.steam-run}/bin/steam-run env LD_LIBRARY_PATH="${pkgs.lib.makeLibraryPath [pkgs.libxmu pkgs.libGLU]}" "$@"
+    exec ${pkgs.steam-run}/bin/steam-run env LD_LIBRARY_PATH="${pkgs.lib.makeLibraryPath (with pkgs; [
+      libxmu libGLU nss nspr libXcomposite libXScrnSaver atk gtk3
+    ])}" "$@"
   '';
 in {
   # steam temporarily disabled (its fhsenv container chain blocked rebuilds
