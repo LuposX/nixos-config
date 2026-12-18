@@ -64,6 +64,13 @@
       # sioyek 2.0.0 requires 4-component colors for visual_mark_color, so a
       # 6-digit hex from stylix fails to parse; append an alpha channel.
       visual_mark_color = lib.mkForce "#3a2d22ff";
+
+      # ── Custom color scheme off by default ────────────
+      # Stylix generates the custom colors AND `startup_commands
+      # toggle_custom_color`, which re-enables the scheme on every launch.
+      # Override just the startup command so sioyek boots with its normal
+      # colors; the scheme stays available via toggle_custom_color (F8).
+      startup_commands = lib.mkForce [ ];
     };
   };
 }
