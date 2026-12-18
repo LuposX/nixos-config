@@ -13,13 +13,13 @@
     127.0.0.1 scribblehub.com
     127.0.0.1 www.scribblehub.com
 
-    127.0.0.1 www.youtube.com
-    127.0.0.1 m.youtube.com
-    127.0.0.1 youtube.com
-    127.0.0.1 youtube.de
-    127.0.0.1 yt.de
-    127.0.0.1 yt.com
-    127.0.0.1 f95zone.com
+       127.0.0.1 f95zone.com
     127.0.0.1 www.f95zone.com
   '';
+  #  127.0.0.1 www.youtube.com
+  #    127.0.0.1 m.youtube.com
+  #    127.0.0.1 youtube.com
+  #    127.0.0.1 youtube.de
+  #    127.0.0.1 yt.de
+  #    127.0.0.1 yt.com
 }

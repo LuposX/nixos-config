@@ -3,9 +3,10 @@
  *
  * Shows the escalating countdown, then forces a choice between the five exact
  * answers. Choosing "I need this for work" additionally requires typing the
- * confirmation phrase exactly (extra friction against impulse access). Prints
- * the chosen answer on stdout and exits. The daemon supervises this process
- * and respawns it if it is killed.
+ * confirmation phrase exactly (extra friction against impulse access) and then
+ * picking a grant duration, capped by --max-work-seconds. Prints the chosen
+ * answer on stdout (work grants add the duration in seconds on a second line)
+ * and exits. The daemon supervises this process and respawns it if killed.
  *
  * Native Wayland only (wlr-layer-shell); GDK_BACKEND is forced before GTK
  * initializes. Uses a plain GMainLoop: GtkApplication exits immediately on
@@ -33,6 +34,7 @@ typedef struct {
   GtkWidget *confirm_box;
   GtkEntry  *confirm_entry;
   GtkWidget *confirm_error;
+  GtkWidget *duration_box;
   GtkWidget *feedback;
 } WinWidgets;
 
@@ -44,6 +46,12 @@ static char attempt_label[64];
 static char sub_label[128];
 static char stats_label[128];
 static char confirm_phrase[128] = "Yes, I really need this for work";
+static int max_work_seconds = 3600;
+
+/* Grant durations offered after the confirmation phrase; filtered against
+ * max_work_seconds, so the effective choices are always <= the cap. */
+static const int WORK_CHOICES[] = {300, 600, 900, 1800, 2700, 3600};
+#define N_WORK_CHOICES (int)(sizeof(WORK_CHOICES) / sizeof(WORK_CHOICES[0]))
 
 static const char *CSS =
     "window.aversion { background-color: #4a0000; }\n"
@@ -80,13 +88,33 @@ static gboolean tick(gpointer data) {
   return rem <= 0 ? G_SOURCE_REMOVE : G_SOURCE_CONTINUE;
 }
 
-static void finish_with_answer(const char *answer, const char *feedback_text) {
-  printf("%s\n", answer);
-  fflush(stdout);
+static void hide_choice_boxes(void) {
   for (int i = 0; i < n_windows; i++) {
     gtk_widget_set_visible(wins[i].question_box, FALSE);
     gtk_widget_set_visible(wins[i].confirm_box, FALSE);
+    gtk_widget_set_visible(wins[i].duration_box, FALSE);
+  }
+}
+
+static void finish_with_answer(const char *answer, const char *feedback_text) {
+  printf("%s\n", answer);
+  fflush(stdout);
+  hide_choice_boxes();
+  for (int i = 0; i < n_windows; i++) {
     gtk_label_set_text(GTK_LABEL(wins[i].feedback), feedback_text);
+    gtk_widget_set_visible(wins[i].feedback, TRUE);
+  }
+  g_timeout_add(1600, quit_cb, NULL);
+}
+
+static void finish_work(int seconds) {
+  printf("%s\n%d\n", ANSWERS[0], seconds);
+  fflush(stdout);
+  char buf[96];
+  snprintf(buf, sizeof buf, "Work access granted — %d minutes.", seconds / 60);
+  hide_choice_boxes();
+  for (int i = 0; i < n_windows; i++) {
+    gtk_label_set_text(GTK_LABEL(wins[i].feedback), buf);
     gtk_widget_set_visible(wins[i].feedback, TRUE);
   }
   g_timeout_add(1600, quit_cb, NULL);
@@ -100,7 +128,11 @@ static void on_confirm_activate(GtkEntry *entry, gpointer user_data) {
   gboolean ok = (g_ascii_strcasecmp(norm, confirm_phrase) == 0);
   g_free(norm);
   if (ok) {
-    finish_with_answer(ANSWERS[0], "Work access granted — 10 minutes.");
+    for (int i = 0; i < n_windows; i++) {
+      gtk_widget_set_visible(wins[i].confirm_box, FALSE);
+      gtk_label_set_text(GTK_LABEL(wins[i].confirm_error), "");
+      gtk_widget_set_visible(wins[i].duration_box, TRUE);
+    }
   } else {
     for (int i = 0; i < n_windows; i++) {
       gtk_label_set_text(GTK_LABEL(wins[i].confirm_error),
@@ -114,9 +146,14 @@ static void on_confirm_activate(GtkEntry *entry, gpointer user_data) {
 static void on_confirm_cancel(GtkButton *btn, gpointer user_data) {
   for (int i = 0; i < n_windows; i++) {
     gtk_widget_set_visible(wins[i].confirm_box, FALSE);
+    gtk_widget_set_visible(wins[i].duration_box, FALSE);
     gtk_label_set_text(GTK_LABEL(wins[i].confirm_error), "");
     gtk_widget_set_visible(wins[i].question_box, TRUE);
   }
+}
+
+static void on_duration(GtkButton *btn, gpointer user_data) {
+  finish_work(GPOINTER_TO_INT(user_data));
 }
 
 static void on_answer(GtkButton *btn, gpointer user_data) {
@@ -223,6 +260,29 @@ static void add_monitor(GdkMonitor *monitor) {
   gtk_widget_set_visible(w->confirm_box, FALSE);
   gtk_box_append(GTK_BOX(box), w->confirm_box);
 
+  /* Duration choice: shown after the confirmation phrase is typed. */
+  w->duration_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
+  GtkWidget *dq = gtk_label_new("For how long?");
+  gtk_widget_add_css_class(dq, "aversion-confirm");
+  gtk_box_append(GTK_BOX(w->duration_box), dq);
+  for (int i = 0; i < N_WORK_CHOICES; i++) {
+    if (WORK_CHOICES[i] > max_work_seconds) break;
+    char lbl[32];
+    snprintf(lbl, sizeof lbl, "%d minutes", WORK_CHOICES[i] / 60);
+    GtkWidget *btn = gtk_button_new_with_label(lbl);
+    gtk_widget_add_css_class(btn, "aversion-btn");
+    g_signal_connect(btn, "clicked", G_CALLBACK(on_duration),
+                     GINT_TO_POINTER(WORK_CHOICES[i]));
+    gtk_box_append(GTK_BOX(w->duration_box), btn);
+  }
+  GtkWidget *dcancel = gtk_button_new_with_label("Cancel — I don't need it");
+  gtk_widget_add_css_class(dcancel, "aversion-btn");
+  g_signal_connect(dcancel, "clicked", G_CALLBACK(on_confirm_cancel), NULL);
+  gtk_box_append(GTK_BOX(w->duration_box), dcancel);
+
+  gtk_widget_set_visible(w->duration_box, FALSE);
+  gtk_box_append(GTK_BOX(box), w->duration_box);
+
   w->feedback = gtk_label_new("");
   gtk_widget_add_css_class(w->feedback, "aversion-feedback");
   gtk_widget_set_visible(w->feedback, FALSE);
@@ -247,6 +307,9 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--total") && i + 1 < argc) total = atoi(argv[++i]);
     else if (!strcmp(argv[i], "--confirm-phrase") && i + 1 < argc) {
       snprintf(confirm_phrase, sizeof confirm_phrase, "%s", argv[++i]);
+    }
+    else if (!strcmp(argv[i], "--max-work-seconds") && i + 1 < argc) {
+      max_work_seconds = atoi(argv[++i]);
     }
   }
 

@@ -50,8 +50,9 @@
     blocked_title_substrings = ["youtube" "reddit" "moviejoy" "yandex" "f95zone" "pornhub" "comix" "archiveofourown" "ao3" "Kick" "Destiny" "scribblehub" "9gag" "aznude" "tbcpl"];
     # intervention durations per attempt: 1st, 2nd, 3rd, 4th; 5th+ uses the last
     durations = [10 30 120 240];
-    # temporary access granted for "I need this for work"
-    work_access_duration = 600;
+    # maximum temporary access for "I need this for work"; the overlay asks
+    # for a duration (5–60 min) and the daemon clamps to this cap
+    work_access_duration = 3600;
     # seconds a target stays silent after an intervention ended, so you can
     # switch away instead of being instantly re-locked
     re_trigger_cooldown = 15.0;

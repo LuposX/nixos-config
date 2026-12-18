@@ -4,8 +4,9 @@
 Watches the *focused* window via niri IPC (app_id + title). Whenever the user
 attempts to access a blocked application or website, it runs a fullscreen
 layer-shell intervention (aversion-overlay) whose duration escalates with the
-daily attempt counter. Answering "I need this for work" grants 10 minutes of
-consequence-free access to that one target.
+daily attempt counter. Answering "I need this for work" grants a chosen
+duration (5–60 minutes, capped by work_access_duration) of consequence-free
+access to that one target.
 
 No X11, no browser integration: the active tab's title IS the browser window
 title, which niri already exposes. Background tabs never change it, so they
@@ -37,7 +38,9 @@ DEFAULTS = {
     "blocked_applications": [],
     "blocked_title_substrings": [],
     "durations": [10, 30, 120, 300],
-    "work_access_duration": 600,
+    # maximum temporary access for "I need this for work"; the overlay
+    # offers choices up to this cap (the daemon clamps anyway)
+    "work_access_duration": 3600,
     "poll_interval": 0.5,
     "reset_daily": True,
     # seconds a target stays silent after an intervention ended, so the user
@@ -159,6 +162,7 @@ class Daemon:
         self.state = load_state()
         self.overlay_proc = None
         self.overlay_answer = None
+        self.overlay_raw_answer = None
         self.chip_proc = None
         self.running = True
         self.last_trigger = {}   # target -> timestamp of last completed intervention
@@ -232,6 +236,7 @@ class Daemon:
             "--attempts-today", str(self.state["attempts_today"]),
             "--total", str(self.state["attempts_total"]),
             "--confirm-phrase", str(self.cfg.get("confirmation_phrase", "")),
+            "--max-work-seconds", str(int(self.cfg.get("work_access_duration", 3600))),
         ]
         proc = subprocess.Popen(args, stdout=subprocess.PIPE, text=True)
         self.overlay_proc = proc
@@ -244,7 +249,9 @@ class Daemon:
         except Exception:
             out = ""
         if self.overlay_proc is proc:
-            self.overlay_answer = out or None
+            self.overlay_raw_answer = out or None
+            self.overlay_answer = (out.splitlines()[0].strip()
+                                   if out else None)
 
     def _spawn_chip(self):
         g = self.state.get("grant")
@@ -303,8 +310,10 @@ class Daemon:
 
         # overlay process ended
         answer = self.overlay_answer
+        lines = (self.overlay_raw_answer or "").splitlines()
         self.overlay_proc = None
         self.overlay_answer = None
+        self.overlay_raw_answer = None
 
         if answer is None:
             # killed / crashed before answering -> respawn from persisted phase
@@ -318,18 +327,26 @@ class Daemon:
             self._spawn_overlay(remaining)
             return
 
-        # answered
+        # answered — a work grant may carry its chosen duration on a
+        # second line; clamp it to the configured cap so a patched overlay
+        # cannot exceed it
         iv["answer"] = answer
         iv["phase"] = "answered"
         self.save()
         self.last_trigger[iv["target"]] = now
         if answer == ANSWERS_WORK:
+            granted = int(self.cfg["work_access_duration"])
+            if len(lines) > 1:
+                try:
+                    granted = min(max(int(lines[1]), 60), granted)
+                except ValueError:
+                    pass
             self.state["grant"] = {
                 "target": iv["target"],
-                "expires_at": now + self.cfg["work_access_duration"],
+                "expires_at": now + granted,
             }
             print(f"aversion: work access granted for {iv['target']} "
-                  f"({self.cfg['work_access_duration']}s)")
+                  f"({granted}s)")
             self._spawn_chip()
         else:
             print(f"aversion: answer '{answer}' — access remains blocked")
