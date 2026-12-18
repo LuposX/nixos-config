@@ -27,7 +27,7 @@ in {
     group = "nginx";
 
     dnsProvider = "duckdns";
-    dnsPropagationCheck = true;
+    dnsAuthoritativePropagationCheck = true;
     credentialFiles = {
       "DUCKDNS_TOKEN_FILE" = config.sops.secrets.duckdns-dns-token.path;
     };
