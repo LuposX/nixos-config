@@ -31,9 +31,12 @@ in {
 
       mkPluginUrl = id: "https://addons.mozilla.org/firefox/downloads/latest/${id}/latest.xpi";
 
+      # defaultArea: "navbar" (pinned to the toolbar) or "menupanel"
+      # (button lives in the extensions/puzzle menu instead).
       mkExtensionEntry = {
         id,
         pinned ? false,
+        defaultArea ? null,
       }: let
         base = {
           install_url = mkPluginUrl id;
@@ -42,7 +45,10 @@ in {
       in
         if pinned
         then base // {default_area = "navbar";}
-        else base;
+        else
+          if defaultArea != null
+          then base // {default_area = defaultArea;}
+          else base;
 
       # All extensions are wrapped here
       # Entries with their own install_url (e.g. GitHub release xpis)
@@ -128,11 +134,13 @@ in {
         "sponsorBlocker@ajay.app" = {
           id = "sponsorblock";
           pinned = false;
+          defaultArea = "menupanel";
         };
         # Replaces clickbait thumbnails with frames from the video itself.
         "deArrow@ajay.app" = {
           id = "dearrow";
           pinned = false;
+          defaultArea = "menupanel";
         };
         "{7be2ba16-0f1e-4d93-9ebc-5164397477a9}" = {
           id = "videospeed";
