@@ -129,6 +129,11 @@ in {
           id = "sponsorblock";
           pinned = false;
         };
+        # Replaces clickbait thumbnails with frames from the video itself.
+        "deArrow@ajay.app" = {
+          id = "dearrow";
+          pinned = false;
+        };
         "{7be2ba16-0f1e-4d93-9ebc-5164397477a9}" = {
           id = "videospeed";
           pinned = false;
