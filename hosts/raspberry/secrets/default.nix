@@ -19,7 +19,18 @@ in {
       duckdns-dns-token = {path = "/etc/duckdns/dnskey.txt";};
 
       # Keys
-      ssh-prohairesis-pub = {path = "/home/${username}/.ssh/authorized_keys";};
+      # sshd reads authorized_keys as the target user, so it must be
+      # user-readable. Default sops-nix ownership (root, 0440+) makes sshd
+      # silently ignore the file -> "Permission denied (publickey)".
+      # neededForUsers deploys it in the early activation stage, before
+      # sshd starts, so a fresh boot can't race and lock out SSH.
+      ssh-prohairesis-pub = {
+        neededForUsers = true;
+        path = "/home/${username}/.ssh/authorized_keys";
+        owner = username;
+        group = "users";
+        mode = "0400";
+      };
 
       netbird-setup-key = {
         owner = "root";
