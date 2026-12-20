@@ -79,7 +79,13 @@
   # stylix.targets.gnome.enable = false;
 
   # Fixed UID for restoring staged home files before user creation.
-  users.users.${config.var.username}.uid = 1000;
+  # Key: SSH from the desktop (logos), see services.openssh below.
+  users.users.${config.var.username} = {
+    uid = 1000;
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAB8cJ9b1wXvACyXnkPQjl0A0N5W8Ad9KytWgDI5vIic monkeman@logos"
+    ];
+  };
   home-manager.users."${config.var.username}" = import ./home.nix;
 
   # SSH from the desktop (logos) so a Claude session there can work on this
@@ -94,9 +100,6 @@
       KbdInteractiveAuthentication = false;
     };
   };
-  users.users.${config.var.username}.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAB8cJ9b1wXvACyXnkPQjl0A0N5W8Ad9KytWgDI5vIic monkeman@logos"
-  ];
 
   # Enables emulation of arm system to compile NixOS for Raspberry device.
   boot.binfmt.emulatedSystems = ["aarch64-linux"];
