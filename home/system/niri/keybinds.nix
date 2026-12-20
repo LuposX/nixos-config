@@ -45,7 +45,7 @@ in
     "super+shift+b".action = spawn [ "librewolf" "-P" "youtube" ];  # YouTube profile (no login, no recommendations)
     "super+e".action = spawn apps.fileManager;
     "super+c".action.spawn = noctalia "panel-toggle clipboard";
-    "super+a".action.spawn = noctalia "panel-toggle control-center calendar"; # Agenda: calendar (Google) side panel
+    "super+a".action.spawn = noctalia "panel-toggle monkeman/day-agenda:agenda"; # Today's agenda timeline (side panel)
     "alt+shift+c".action = spawn ["caffeine"];  # Caffeine toggle (idle inhibit)
 
     # Grep and Open Files (uses fzf)

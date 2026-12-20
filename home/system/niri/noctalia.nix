@@ -13,6 +13,8 @@
   # Local v5 plugin (port of the v4 mirror-mirror wl-mirror plugin), built as
   # a static plugin dir and registered as a read-only `path` source below.
   mirrorMirrorPlugin = pkgs.callPackage ./noctalia-plugins/mirror-mirror/default.nix {};
+  # Day agenda: today's calendar events on an hourly timeline (side panel).
+  dayAgendaPlugin = pkgs.callPackage ./noctalia-plugins/day-agenda/default.nix {};
 in {
   imports = [
     inputs.noctalia.homeModules.default
@@ -85,12 +87,18 @@ in {
       # `enabled` is declarative-friendly user intent; the shell merges it
       # with its own runtime toggles.
       plugins = {
-        enabled = ["monkeman/mirror-mirror"];
+        enabled = ["monkeman/mirror-mirror" "monkeman/day-agenda"];
         source = [
           {
             name = "nix";
             kind = "path";
             location = mirrorMirrorPlugin;
+            enabled = true;
+          }
+          {
+            name = "nix-day-agenda";
+            kind = "path";
+            location = dayAgendaPlugin;
             enabled = true;
           }
         ];

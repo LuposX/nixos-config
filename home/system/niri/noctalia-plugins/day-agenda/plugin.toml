@@ -1,0 +1,20 @@
+# Day agenda: a full-height side panel with today's calendar events laid out
+# on an hourly timeline, with a marker for the current time. Reads the events
+# Noctalia already syncs (Google / CalDAV), via noctalia.calendarEvents().
+id = "monkeman/day-agenda"
+name = "Day Agenda"
+version = "1.0.0"
+plugin_api = 59
+author = "monkeman"
+license = "MIT"
+icon = "calendar-event"
+description = "Today's calendar events on an hourly timeline, with the current time marked."
+dependencies = []
+
+[[panel]]
+id = "agenda"
+entry = "panel.luau"
+width = 480
+height = "fill"
+placement = "floating"
+position = "center_right"
