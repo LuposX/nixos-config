@@ -154,6 +154,14 @@
       identityFile = "~/.ssh/bwunicluster_id_ed25519";
       identitiesOnly = true;
     };
+    # Laptop over NetBird (works on any network); key authorized in
+    # hosts/laptop/configuration.nix.
+    "pneuma laptop" = {
+      hostname = "pneuma.netbird.cloud";
+      user = "monkeman";
+      identityFile = "~/.ssh/id_laptop";
+      identitiesOnly = true;
+    };
     # KIT ATIS student pool (needs the KIT VPN). The gateway accepts the
     # key; the pool PCs only accept the password (home mounted at login).
     "kit-gw i08fs1 i08fs1.informatik.kit.edu" = {
