@@ -15,7 +15,7 @@
           introducer = false;
         };
         "laptop-pneuma" = {
-          id = "LJIDAUP-SG6U6UQ-SU4OEGL-3T6ZRXY-PUYDEAB-4JI7EKC-VYMYMQY-YY42SQH";
+          id = "VZ5QJZW-VQJV5SZ-KNEW2OH-AQFMSWN-YXQBBGT-KDVRKTN-5BGNL6D-7S7M3AD";
           introducer = false;
         };
         "phone" = {
