@@ -33,6 +33,7 @@
     ../../home/programs/librewolf
     ../../home/programs/aversion
     ../../home/programs/misc
+    ../../home/programs/claude-code
     # ../../home/programs/nvix
 
     # Scripts
