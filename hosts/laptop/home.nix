@@ -112,6 +112,7 @@
 
         zotero
         telegram-desktop
+        zoom-us
         libreoffice
 
         qbittorrent
