@@ -70,6 +70,12 @@
 | Brightness up     | XF86MonBrightnessUp   |
 | Brightness down   | XF86MonBrightnessDown |
 
+## Niri (Noctalia)
+
+| Description                              | Keybinding |
+| ---------------------------------------- | ---------- |
+| Day agenda: today's calendar side panel  | SUPER + A  |
+
 ## Shell
 
 ### **fzf.fish Default Keybindings**

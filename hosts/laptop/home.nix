@@ -66,6 +66,7 @@
         wireguard-tools
         teams-for-linux
         nheko # matrix client (replaced fluffychat)
+        zoom-us # unstable: the stable channel's Mesa needs a newer glibc than Zoom's sandbox, so it crashes at GL init
         signal-desktop
 
         # Dev
@@ -112,7 +113,6 @@
 
         zotero
         telegram-desktop
-        zoom-us
         libreoffice
 
         qbittorrent
