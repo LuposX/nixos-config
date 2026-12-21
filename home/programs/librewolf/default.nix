@@ -229,6 +229,10 @@ in {
                 name = "Discord Web";
                 url = "https://discord.com/app";
               }
+              {
+                name = "ZMM Live";
+                url = "https://zmm.org/live/";
+              }
             ];
           }
         ];

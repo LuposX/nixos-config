@@ -11,8 +11,13 @@
     # Keybindings  →  ~/.config/sioyek/keys_user.config
     bindings = {
       # Vim-style movement (arrow keys also work by default)
-      move_down = "j";
-      move_up = "k";
+      # Arrow keys always scroll. By default sioyek binds <up>/<down> (and j/k)
+      # to move_visual_mark_* while the ruler is active, e.g. right after a
+      # synctex forward search from VimTeX. Move those to Ctrl+j/k instead.
+      move_down = ["j" "<down>"];
+      move_up = ["k" "<up>"];
+      move_visual_mark_down = "<C-j>";
+      move_visual_mark_up = "<C-k>";
       move_left = "h";
       move_right = "l";
 
@@ -59,6 +64,9 @@
       # ── Synctex (LaTeX) ───────────────────────────────
       # synctex is now always available; toggle it with `toggle_synctex` (F4)
       # in sioyek instead of the old `synctex` config option.
+      # Forward search (from VimTeX) puts the reading ruler on the target line
+      # by default. Off: just flash the line briefly instead.
+      use_ruler_to_highlight_synctex_line = "0";
 
       # ── Stylix workaround ─────────────────────────────
       # sioyek 2.0.0 requires 4-component colors for visual_mark_color, so a
