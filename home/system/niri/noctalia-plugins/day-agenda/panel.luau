@@ -3,18 +3,22 @@
 -- Calendar's day view but drawn with the current Noctalia palette. Events come
 -- from noctalia.calendarEvents() (synced Google / CalDAV calendars).
 --
--- The day is a column of hour bands. Each band is a row: an hour label, then the
--- event lanes for that hour. The current-time marker is its own band between
--- two hour bands. Everything is flow layout, so labels, lanes and the marker
--- always line up and nothing needs absolute positioning.
+-- Layout: three columns of the same total height. The hour labels on the left,
+-- the current-time marker in the middle, and the events on the right. Every
+-- event is one block spanning its full duration. Only the current-time line
+-- breaks a block, as in Google Calendar, and the line takes its 2 px out of the
+-- block so nothing below it moves. The columns are built from fixed-height
+-- boxes, so their positions stay exact.
 
-local PX_PER_MIN = 0.6 -- 36 px per hour, so 05:00-23:00 fits on screen
+local PX_PER_MIN = 0.7 -- 42 px per hour, so 05:00-24:00 fits on screen
 local DAY_MIN = 1440
 local DEFAULT_START = 5 * 60 -- the view starts at 05:00 and ends at 23:00,
-local DEFAULT_END = 23 * 60 -- widened when an event falls outside that range
+local DEFAULT_END = 24 * 60 -- widened when an event falls outside that range
 local MIN_BLOCK_MIN = 30 -- shortest block, so short events stay readable
-local GUTTER_W = 56
-local NOW_ROW_H = 18
+local GUTTER_W = 44
+local MARKER_W = 14
+local LINE_PX = 2 -- thickness of the current-time line
+local HOUR_LINE_PX = 1 -- thickness of the hour rules in free time
 local USE_CALENDAR_COLORS = false -- true: accent stripes use each Google calendar's colour
 
 local lastMinute = -1
@@ -54,6 +58,14 @@ local function add(list, node)
 	end
 end
 
+-- A transparent spacer of `px` pixels, or nil when there is nothing to take up.
+local function gapPx(px)
+	if px <= 0 then
+		return nil
+	end
+	return ui.box({ height = px })
+end
+
 local function accentFor(e)
 	if USE_CALENDAR_COLORS and e.colorHex ~= nil and e.colorHex ~= "" then
 		return e.colorHex
@@ -61,26 +73,32 @@ local function accentFor(e)
 	return "primary"
 end
 
--- One event (or the part of it that falls inside the band [a, b) in minutes).
--- The title and times are shown only in the band where the event starts.
-local function eventBlock(e, a, b, nowMin)
-	local heightPx = (b - a) * PX_PER_MIN
+-- One event block, `heightPx` tall. The text is drawn only where it fits.
+local function eventBlock(e, nowMin, heightPx, showText)
 	local isCurrent = e.s <= nowMin and nowMin < e.e
-	local startsHere = e.s >= a
 
 	local text = {}
-	if startsHere and heightPx >= 16 then
+	if showText and heightPx >= 15 then
 		local title = e.title
 		if title == nil or title == "" then
 			title = "(no title)"
 		end
-		table.insert(text, ui.label({ text = title, fontSize = 14, fontWeight = "semibold", color = "on_surface", maxLines = 1 }))
-		if heightPx >= 34 then
-			local detail = clockText(e.startMs / 1000) .. " – " .. clockText(e.endMs / 1000)
+		local timeText = clockText(e.startMs / 1000) .. " – " .. clockText(e.endMs / 1000)
+		local titleLabel = ui.label({ text = title, fontSize = 13, fontWeight = "semibold", color = "on_surface", maxLines = 1 })
+		if heightPx >= 30 then
+			-- Two lines (a 45-minute block and longer): the title, then the time and location.
+			table.insert(text, titleLabel)
+			local detail = timeText
 			if e.location ~= nil and e.location ~= "" then
 				detail = detail .. "  ·  " .. e.location
 			end
 			table.insert(text, ui.label({ text = detail, fontSize = 12, color = "on_surface/0.7", maxLines = 1 }))
+		else
+			-- One line: the title, then the time after it in regular weight.
+			table.insert(text, ui.row({ gap = 6, align = "center" }, {
+				titleLabel,
+				ui.label({ text = timeText, fontSize = 12, color = "on_surface/0.7", maxLines = 1 }),
+			}))
 		end
 	end
 
@@ -89,87 +107,8 @@ local function eventBlock(e, a, b, nowMin)
 		fill = isCurrent and "primary/0.35" or "primary/0.18",
 		radius = 6,
 	}, {
-		ui.box({ width = 4, height = heightPx, fill = accentFor(e), radius = 2 }),
-		ui.column({ flexGrow = 1, padding = 6, gap = 1 }, text),
-	})
-end
-
--- The blocks and gaps of one lane inside the band [a, b).
-local function gapOf(minutes)
-	if minutes <= 0 then
-		return nil
-	end
-	return ui.spacer({ height = minutes * PX_PER_MIN })
-end
-
-local function laneSegments(lane, a, b, nowMin)
-	local kids = {}
-	local cursor = a
-	for _, e in ipairs(lane) do
-		if e.e > a and e.s < b then
-			local s0 = math.max(e.s, a)
-			local e0 = math.min(e.e, b)
-			add(kids, gapOf(s0 - cursor))
-			table.insert(kids, eventBlock(e, a, b, nowMin))
-			cursor = e0
-		end
-	end
-	add(kids, gapOf(b - cursor))
-	return kids
-end
-
--- An hour band: the label on the left, then every cluster that overlaps [a, b).
-local function hourBand(a, b, nowMin, clusters)
-	if b - a < 0.5 then
-		return nil
-	end
-	local h = (b - a) * PX_PER_MIN
-	local onHour = a % 60 == 0
-
-	local gutterKids = {}
-	if onHour then
-		table.insert(gutterKids, ui.label({
-			text = string.format("%02d:00", math.floor(a / 60)),
-			fontSize = 12,
-			color = "on_surface/0.6",
-			textAlign = "end",
-		}))
-	end
-	local gutter = ui.column({ width = GUTTER_W, padding = 4 }, gutterKids)
-
-	local area = {}
-	for _, c in ipairs(clusters) do
-		if c.s < b and c.e > a then
-			local laneCols = {}
-			for li = 1, #c.lanes do
-				table.insert(laneCols, ui.column({ flexGrow = 1, height = h }, laneSegments(c.lanes[li], a, b, nowMin)))
-			end
-			table.insert(area, ui.row({ flexGrow = #c.lanes, height = h, gap = 4, align = "start" }, laneCols))
-		end
-	end
-	if #area == 0 then
-		table.insert(area, ui.spacer({ flexGrow = 1 }))
-	end
-
-	local row = ui.row({ height = h, gap = 6, align = "start" }, {
-		gutter,
-		ui.row({ flexGrow = 1, height = h, gap = 6, align = "start" }, area),
-	})
-	if onHour then
-		-- Hour rule across the whole day view, above the band.
-		return ui.column({ gap = 0 }, { ui.box({ height = 1, fill = "on_surface/0.12" }), row })
-	end
-	return row
-end
-
--- The current-time marker: a red dot and line across the lanes, with the time in the gutter.
-local function nowBand(nowText)
-	return ui.row({ key = "now", height = NOW_ROW_H, gap = 6, align = "center" }, {
-		ui.column({ width = GUTTER_W, padding = 0 }, {
-			ui.label({ text = nowText, fontSize = 12, fontWeight = "bold", color = "error", textAlign = "end" }),
-		}),
-		ui.box({ width = 10, height = 10, radius = 5, fill = "error" }),
-		ui.box({ height = 2, fill = "error", flexGrow = 1 }),
+		ui.box({ width = 4, height = heightPx, fill = accentFor(e) }),
+		ui.column({ flexGrow = 1, paddingH = 6, paddingV = 0, gap = 1 }, text),
 	})
 end
 
@@ -209,6 +148,179 @@ local function buildClusters(timed)
 		c.lanes = lanes
 	end
 	return clusters
+end
+
+-- The items of one lane over [s, e) in minutes: events, and the gaps between them.
+local function laneItems(lane, s, e)
+	local items, at = {}, s
+	for _, ev in ipairs(lane) do
+		if ev.s > at then
+			table.insert(items, { gap = true, s = at, e = ev.s })
+		end
+		table.insert(items, { gap = false, s = ev.s, e = ev.e, ev = ev })
+		at = ev.e
+	end
+	if at < e then
+		table.insert(items, { gap = true, s = at, e = e })
+	end
+	return items
+end
+
+-- A free stretch [a, b) of one lane. It gets a 1 px rule at every hour boundary
+-- inside it, and the red current-time line at `nowMin`. Each rule takes its
+-- thickness out of the piece after it, so the stretch keeps its height. An event
+-- crossing an hour has no rule, which is what hides the rule there.
+local function emitGap(kids, a, b, nowMin, showLine)
+	local marks = {}
+	for hb = math.ceil(a / 60) * 60, b - 1, 60 do
+		table.insert(marks, { t = hb, thick = HOUR_LINE_PX, color = "on_surface/0.12" })
+	end
+	if showLine and nowMin >= a and nowMin < b then
+		table.insert(marks, { t = nowMin, thick = LINE_PX, color = "error" })
+	end
+	table.sort(marks, function(x, y)
+		return x.t < y.t
+	end)
+
+	local at, cut = a, 0
+	for _, m in ipairs(marks) do
+		add(kids, gapPx((m.t - at) * PX_PER_MIN - cut))
+		table.insert(kids, ui.box({ height = m.thick, fill = m.color }))
+		at, cut = m.t, m.thick
+	end
+	add(kids, gapPx((b - at) * PX_PER_MIN - cut))
+end
+
+-- Appends one item to `kids`. Gaps get rules, and events get the current-time
+-- line, which splits the event there. The line takes LINE_PX out of the second
+-- part, so the event keeps its full height.
+local function emitItem(kids, it, nowMin, showLine)
+	local a, b = it.s, it.e
+	if it.gap then
+		emitGap(kids, a, b, nowMin, showLine)
+		return
+	end
+
+	if showLine and nowMin >= a and nowMin < b then
+		local first = (nowMin - a) * PX_PER_MIN
+		local second = math.max(0, (b - nowMin) * PX_PER_MIN - LINE_PX)
+		-- The title stays with the first part when it fits, otherwise with the second.
+		local textFirst = first >= 15
+		if first > 0 then
+			table.insert(kids, eventBlock(it.ev, nowMin, first, textFirst))
+		end
+		table.insert(kids, ui.box({ height = LINE_PX, fill = "error" }))
+		if second > 0 then
+			table.insert(kids, eventBlock(it.ev, nowMin, second, not textFirst))
+		end
+	else
+		table.insert(kids, eventBlock(it.ev, nowMin, (b - a) * PX_PER_MIN, true))
+	end
+end
+
+-- One overlap group: its lanes side by side, each lane a column of blocks and gaps.
+local function clusterRow(c, nowMin, showLine)
+	local h = (c.e - c.s) * PX_PER_MIN
+	local laneCols = {}
+	for _, lane in ipairs(c.lanes) do
+		local kids = {}
+		for _, it in ipairs(laneItems(lane, c.s, c.e)) do
+			emitItem(kids, it, nowMin, showLine)
+		end
+		table.insert(laneCols, ui.column({ flexGrow = 1, height = h }, kids))
+	end
+	return ui.row({ height = h, gap = 4, align = "start" }, laneCols)
+end
+
+-- The events column. Gaps and overlap groups alternate in time order, and its
+-- height is exactly H.
+local function eventsColumn(clusters, winStart, winEnd, H, nowMin, showMarker)
+	local kids = {}
+	local cursor = winStart
+	for _, c in ipairs(clusters) do
+		if c.s > cursor then
+			emitItem(kids, { gap = true, s = cursor, e = c.s }, nowMin, showMarker)
+		end
+		table.insert(kids, clusterRow(c, nowMin, showMarker))
+		cursor = c.e
+	end
+	if winEnd > cursor then
+		emitItem(kids, { gap = true, s = cursor, e = winEnd }, nowMin, showMarker)
+	end
+	return ui.column({ flexGrow = 1, height = H }, kids)
+end
+
+-- Hour labels: one cell per hour, each with a rule above it. The rules sit in
+-- this column only, so they never cross an event.
+local function hourColumn(winStart, winEnd, H)
+	local cells = {}
+	for hs = winStart, winEnd - 60, 60 do
+		table.insert(cells, ui.column({ height = 60 * PX_PER_MIN, gap = 0 }, {
+			ui.box({ height = 1, fill = "on_surface/0.12" }),
+			ui.label({
+				height = 60 * PX_PER_MIN - 1,
+				text = string.format("%02d:00", math.floor(hs / 60)),
+				fontSize = 13,
+				color = "on_surface/0.8",
+				textAlign = "end",
+			}),
+		}))
+	end
+	return ui.column({ width = GUTTER_W, height = H }, cells)
+end
+
+-- The current-time marker: the time, with a red dot, level with the red line.
+-- The hour rules run through this column too, so there is no empty strip between
+-- the labels and the events. The current-time dot sits on the red line.
+-- The vertical divider runs the full height of the marker column, between the
+-- hour labels and the events. The red dot sits on it, and the red line starts
+-- at the dot and runs into the events.
+local DIVIDER_X = 8 -- left edge of the divider inside the marker column
+local DIVIDER_W = 2
+local DIVIDER_COLOR = "on_surface/0.25"
+local RULE_COLOR = "on_surface/0.12"
+
+-- One stretch of height h: the divider, plus the hour rule across it when `rule` is set.
+local function markerSegment(h, rule)
+	return ui.row({ height = h, width = MARKER_W, gap = 0 }, {
+		ui.box({ width = DIVIDER_X, height = h, fill = rule }),
+		ui.box({ width = DIVIDER_W, height = h, fill = DIVIDER_COLOR }),
+		ui.box({ flexGrow = 1, height = h, fill = rule }),
+	})
+end
+
+local function markerColumn(winStart, winEnd, H, nowMin, nowText)
+	local nowY = (nowMin - winStart) * PX_PER_MIN
+	local marks = {}
+	for hb = math.ceil(winStart / 60) * 60, winEnd - 1, 60 do
+		table.insert(marks, { y = (hb - winStart) * PX_PER_MIN, h = HOUR_LINE_PX, rule = true })
+	end
+	-- The dot is 10 px tall, centred on nowY, so the line sits at nowY.
+	table.insert(marks, { y = nowY - 5, h = 10, rule = false })
+	table.sort(marks, function(x, y)
+		return x.y < y.y
+	end)
+
+	local kids, cursor = {}, 0
+	for _, m in ipairs(marks) do
+		local top = math.max(m.y, cursor)
+		if top > cursor then
+			table.insert(kids, markerSegment(top - cursor, nil))
+		end
+		if m.rule then
+			table.insert(kids, markerSegment(m.h, RULE_COLOR))
+		else
+			table.insert(kids, ui.row({ key = "now", height = 10, width = MARKER_W, gap = 0, align = "center" }, {
+				ui.box({ width = DIVIDER_X - 4, height = 10 }),
+				ui.box({ width = 10, height = 10, radius = 5, fill = "error" }),
+			}))
+		end
+		cursor = top + m.h
+	end
+	if H > cursor then
+		table.insert(kids, markerSegment(H - cursor, nil))
+	end
+	return ui.column({ width = MARKER_W, height = H }, kids)
 end
 
 local function render()
@@ -267,20 +379,15 @@ local function render()
 	winStart = math.clamp(winStart, 0, DAY_MIN)
 	winEnd = math.clamp(winEnd, 0, DAY_MIN)
 
+	local H = (winEnd - winStart) * PX_PER_MIN
+	local showMarker = nowMin >= winStart and nowMin < winEnd
 	local clusters = buildClusters(timed)
 
-	local bands = {}
-	for hs = math.floor(winStart / 60) * 60, winEnd - 60, 60 do
-		local he = hs + 60
-		local a, b = math.max(hs, winStart), math.min(he, winEnd)
-		if nowMin >= a and nowMin < b then
-			add(bands, hourBand(a, nowMin, nowMin, clusters))
-			add(bands, nowBand(clockText(nowS)))
-			add(bands, hourBand(nowMin, b, nowMin, clusters))
-		else
-			add(bands, hourBand(a, b, nowMin, clusters))
-		end
-	end
+	local body = ui.row({ gap = 0, align = "start" }, {
+		hourColumn(winStart, winEnd, H),
+		markerColumn(winStart, winEnd, H, nowMin, clockText(nowS)),
+		eventsColumn(clusters, winStart, winEnd, H, nowMin, showMarker),
+	})
 
 	local header = {
 		ui.label({ text = noctalia.formatTime("%A", nowS), fontSize = 13, color = "on_surface/0.6" }),
@@ -308,9 +415,7 @@ local function render()
 
 	panel.render(ui.column({ padding = 18, gap = 12, flexGrow = 1 }, {
 		ui.column({ gap = 4 }, header),
-		ui.scroll({ flexGrow = 1, revealKey = "now" }, {
-			ui.column({ gap = 0 }, bands),
-		}),
+		ui.scroll({ flexGrow = 1, revealKey = "now" }, { body }),
 	}))
 end
 
