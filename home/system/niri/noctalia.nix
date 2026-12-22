@@ -25,6 +25,12 @@ in {
     # The module defaults the package to the flake's own build (pinned to the
     # cachix branch in flake.nix), so no overlay or package override needed.
 
+    # Executables the plugins call, put on Noctalia's PATH (plugin manifest
+    # dependencies are not installed automatically).
+    extraPackages = [
+      pkgs.wl-mirror # mirror-mirror
+    ];
+
     settings = {
       shell = {
         avatar_path = config.var.profile-picture;
