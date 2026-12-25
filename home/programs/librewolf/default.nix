@@ -178,6 +178,12 @@ in {
         # Reset the canonical URL LibreWolf blanks out.
         "captivedetect.canonicalURL" = "http://detectportal.firefox.com/success.txt";
 
+        # Fingerprinting protection (LibreWolf default) spoofs the JS
+        # timezone to UTC, which breaks client-side time math — e.g.
+        # Jellyfin's "Ends at HH:MM" during playback showed the wrong
+        # hour. Keep every protection except the timezone spoof.
+        "privacy.fingerprintingProtection.overrides" = "+All,-JSDateTimeUTC";
+
         # Never try to restore a crashed session: no
         # "Sorry. We're having trouble getting your pages back" screen.
         "browser.sessionstore.resume_from_crash" = false;

@@ -1,0 +1,14 @@
+# Shows events of the "Daily Routine" calendar as a full-screen cue.
+id = "monkeman/routine"
+name = "Routine"
+version = "1.0.0"
+plugin_api = 59
+author = "monkeman"
+license = "MIT"
+icon = "calendar-event"
+description = "Full-screen cue when an event of the Daily Routine calendar begins."
+dependencies = []
+
+[[service]]
+id = "main"
+entry = "main.luau"
