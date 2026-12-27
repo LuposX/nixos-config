@@ -22,6 +22,11 @@
     ./secrets # CHANGEME: You should probably remove this line, this is where I store my secrets
   ];
 
+  # Key: SSH from the laptop (pneuma). Public key, so plaintext, not sops.
+  users.users.${config.var.username}.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFcJfpmkA9Wkvcav5UvNiVw6J5fSN31xhaJTZv0kz6Nw monkeman@prohairesis"
+  ];
+
   home-manager.users."${config.var.username}" = import ./home.nix;
 
   documentation.man.cache.enable = false;

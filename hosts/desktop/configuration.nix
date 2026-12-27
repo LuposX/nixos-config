@@ -107,6 +107,13 @@
   # Stylix kmscon module uses removed options in current nixpkgs
   stylix.targets.kmscon.enable = false;
 
+  # Key: SSH from the laptop (pneuma). Declared here rather than only via
+  # the home-manager sops secret, whose file lives in /run/user and is
+  # missing until the user logs in (e.g. after a reboot or wake-on-LAN).
+  users.users.${config.var.username}.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEQQUT8b1S7D9+xYW2lYYGTazJyjukaXr7cxsXQrCW/H monkeman@logos"
+  ];
+
   home-manager.users."${config.var.username}" = import ./home.nix;
 
   # Do Not Change!

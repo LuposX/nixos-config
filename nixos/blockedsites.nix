@@ -13,8 +13,10 @@
     127.0.0.1 scribblehub.com
     127.0.0.1 www.scribblehub.com
 
-       127.0.0.1 f95zone.com
+    127.0.0.1 f95zone.com
     127.0.0.1 www.f95zone.com
+
+    127.0.0.1 freewebnovel.com
   '';
   #  127.0.0.1 www.youtube.com
   #    127.0.0.1 m.youtube.com

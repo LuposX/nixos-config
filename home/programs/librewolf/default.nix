@@ -239,6 +239,10 @@ in {
                 name = "ZMM Live";
                 url = "https://zmm.org/live/";
               }
+              {
+                name = "Google Calendar";
+                url = "https://calendar.google.com/calendar";
+              }
             ];
           }
         ];
