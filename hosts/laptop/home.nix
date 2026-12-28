@@ -164,6 +164,13 @@
       identityFile = "~/.ssh/prohairesis_id_ed25519";
       identitiesOnly = true;
     };
+    # Proxmox server (Debian, not managed by this repo), LAN only.
+    pve = {
+      hostname = "192.168.12.10";
+      user = "root";
+      identityFile = "~/.ssh/pve_id_ed25519";
+      identitiesOnly = true;
+    };
     # Must list both names: Host matches the string you type, not hostname.
     "bwunicluster bwunicluster.scc.kit.edu" = {
       hostname = "bwunicluster.scc.kit.edu";
