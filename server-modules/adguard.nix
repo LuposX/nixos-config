@@ -10,9 +10,9 @@
   lanAddress = "192.168.12.100";
 in {
   # AdGuard Home: ad-blocking DNS server for the home network.
-  # The router hands out this Pi as primary DNS and AdGuard's public
-  # ad-blocking resolver (94.140.14.14) as secondary, so the internet keeps
-  # working when the Pi is down.
+  # Devices ask the FRITZ!Box, which forwards to this Pi and falls back to
+  # AdGuard's public ad-blocking resolver (94.140.14.14), so the internet
+  # keeps working when the Pi is down.
   services.adguardhome = {
     enable = true;
 
@@ -44,6 +44,10 @@ in {
         # The default limit applies per /24, i.e. to the whole LAN together.
         ratelimit = 0;
         cache_size = 4194304;
+        # Answer from an expired cache entry right away, refresh it afterwards.
+        cache_optimistic = true;
+        # The FRITZ!Box forwards to this server, so never ask it back (loop).
+        use_private_ptr_resolvers = false;
       };
 
       # One moderate list, large ones are what eats the memory of the 1GB Pi.
