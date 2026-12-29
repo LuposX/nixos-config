@@ -612,6 +612,14 @@ in {
                   type = "calendar";
                   first-day-of-week = "monday";
                 }
+                {
+                  # AdGuard Home on this host, see server-modules/adguard.nix
+                  type = "dns-stats";
+                  service = "adguard";
+                  url = "http://127.0.0.1:3000";
+                  username = "admin";
+                  password = {_secret = config.sops.secrets.adguard-pwd.path;};
+                }
               ];
             }
           ];

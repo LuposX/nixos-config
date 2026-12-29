@@ -9,6 +9,7 @@
 
     # Modules
     ../../server-modules/ssh.nix
+    ../../server-modules/adguard.nix
     ../../server-modules/raspberry.nix
     ../../server-modules/glance.nix
     ../../server-modules/miniflux.nix
