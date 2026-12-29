@@ -5,6 +5,8 @@
   "main.error.selectBothMonitors": "Please select both source and destination monitors.",
   "main.error.sameMonitor": "Source and destination must be different monitors.",
   "main.error.noCompatibleBackend": "wl-mirror found no compatible capture backend.",
+  "main.error.saveAutoMirror": "Could not save the auto-mirror setting.",
+  "panel.autoMirror": "Mirror automatically when a display is connected",
   "panel.title": "Mirror Mirror",
   "panel.subtitle": "Mirror one monitor to another using wl-mirror.",
   "panel.validation.sameSelection": "Source and destination must be different monitors.",

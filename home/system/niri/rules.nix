@@ -25,6 +25,14 @@
 
     window-rules = [
       {
+        # Mirror window (mirror-mirror plugin): keep focus on the laptop screen
+        matches = [
+          { app-id = "^at\\.yrlf\\.wl_mirror$"; }
+        ];
+        open-focused = false;
+      }
+
+      {
         matches = [
           { app-id = "spotify"; at-startup = true; }
         ];

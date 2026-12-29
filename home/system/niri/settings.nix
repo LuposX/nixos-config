@@ -14,6 +14,9 @@
         skip-at-startup = true;
       };
 
+      # No overview when the cursor touches the top-left corner (Super+O opens it).
+      gestures.hot-corners.enable = false;
+
       overview = {
         workspace-shadow.enable = true;
       };

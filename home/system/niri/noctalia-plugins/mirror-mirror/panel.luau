@@ -5,7 +5,7 @@
 
 local selectedSource = nil
 local selectedDestination = nil
-local cmdSeq = 0
+local isOpen = false
 
 local function outputNames()
   local outs = noctalia.outputs() or {}
@@ -52,11 +52,11 @@ local function indexToName(names, index, current)
   return atI or atNext or current
 end
 
-local function sendCmd(action)
-  cmdSeq = cmdSeq + 1
+local function sendCmd(action, enabled)
   noctalia.state.set("cmd", {
-    seq = cmdSeq,
+    seq = noctalia.nowMs(), -- unique even if the panel VM restarts
     action = action,
+    enabled = enabled,
     source = selectedSource or "",
     destination = selectedDestination or "",
   })
@@ -133,6 +133,22 @@ function render()
     }),
   }
 
+  table.insert(rows, ui.row({ gap = 12, align = "center" }, {
+    ui.label({
+      text = noctalia.tr("panel.autoMirror"),
+      fontSize = 12,
+      color = "on_surface",
+      flexGrow = 1,
+    }),
+    ui.toggle({
+      key = "autoMirror",
+      checked = noctalia.state.get("autoMirror") ~= false,
+      onChange = function(value)
+        sendCmd("auto", tostring(value) == "true")
+      end,
+    }),
+  }))
+
   if sameSelection then
     table.insert(rows, ui.label({
       text = noctalia.tr("panel.validation.sameSelection"),
@@ -182,5 +198,19 @@ function render()
 end
 
 function onOpen(_context)
+  isOpen = true
   render()
+end
+
+function onClose()
+  isOpen = false
+end
+
+-- The service can start or stop mirroring by itself; keep an open panel current.
+for _, key in ipairs({ "mirroring", "error", "autoMirror" }) do
+  noctalia.state.watch(key, function(_value)
+    if isOpen then
+      render()
+    end
+  end)
 end
