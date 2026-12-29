@@ -35,7 +35,6 @@ in {
       shell = {
         avatar_path = config.var.profile-picture;
         clipboard_enabled = true; # v4: appLauncher.enableClipboardHistory
-        window_switcher.mru = true; # Alt+Tab goes to the last used window first
       };
 
       lockscreen.blur_intensity = 0.7; # v4: general.lockScreenBlur

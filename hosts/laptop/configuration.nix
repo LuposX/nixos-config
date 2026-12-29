@@ -50,6 +50,14 @@
   # defaults programs.noctalia.package to the flake's own (cachix-pinned)
   # build, no overlay needed.
   nixpkgs.overlays = [
+    # niri: hide the wl-mirror window from Alt+Tab and do not dim the other
+    # monitor, so a mirrored screen shows the switcher properly. Compiled from
+    # source because of the patch.
+    (final: prev: {
+      niri = prev.niri.overrideAttrs (old: {
+        patches = (old.patches or []) ++ [../../home/system/niri/patches/recent-windows-mirror.patch];
+      });
+    })
     (final: prev: {
       spotify-player = prev.spotify-player.overrideAttrs (oldAttrs: {
         patches =
