@@ -15,6 +15,15 @@ let
       "msg"
     ]
     ++ (pkgs.lib.splitString " " cmd);
+
+  # Noctalia's switcher instead of niri's built-in one: niri's dims every other
+  # output (so also a mirrored one) and cannot leave out the wl-mirror window.
+  # While mirroring, only list windows of the focused output, which hides it.
+  windowSwitcher = pkgs.writeShellScript "window-switcher" ''
+    scope=all
+    ${pkgs.procps}/bin/pgrep -x wl-mirror >/dev/null && scope=output
+    exec noctalia msg window-switcher hold "$scope" "$@"
+  '';
 in
 {
   programs.niri.settings.binds = with config.lib.niri.actions; {
@@ -57,6 +66,10 @@ in
     "super+f".action = fullscreen-window;
     "super+t".action = toggle-window-floating;
     "super+o".action = toggle-overview;
+    "alt+tab".action.spawn = ["${windowSwitcher}"];
+    "alt+shift+tab".action.spawn = ["${windowSwitcher}" "reverse"];
+    "super+tab".action.spawn = ["${windowSwitcher}"];
+    "super+shift+tab".action.spawn = ["${windowSwitcher}" "reverse"];
     "mod+minus".action = set-column-width "-5%";
     "mod+plus".action = set-column-width "+5%";
     "mod+shift+minus".action = set-window-height "-5%";
