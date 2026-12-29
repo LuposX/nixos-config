@@ -14,6 +14,11 @@ Mathew-D.
 - Stop mirror from the same panel. With fewer than 2 monitors the controls
   are disabled.
 
+- Auto-mirror (on by default, laptops only): connecting an external display
+  mirrors the built-in panel (`eDP-*`) to it. Stopping the mirror sticks until
+  the display is unplugged; the panel toggle turns the feature off for good.
+- Unplugging the destination stops the mirror.
+
 ## Dependencies
 
 - `wl-mirror`

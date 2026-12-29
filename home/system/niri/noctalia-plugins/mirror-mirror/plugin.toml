@@ -3,7 +3,7 @@
 # monitor to another with wl-mirror, output pickers, start/stop, error display.
 id = "monkeman/mirror-mirror"
 name = "Mirror Mirror"
-version = "1.0.0"
+version = "1.1.0"
 plugin_api = 3
 author = "monkeman"
 license = "MIT"
