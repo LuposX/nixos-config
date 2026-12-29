@@ -78,7 +78,9 @@ in {
       hash=$(tr -d '\n' < "$CREDENTIALS_DIRECTORY/admin-password" \
         | ${pkgs.apacheHttpd}/bin/htpasswd -niBC 10 admin | head -n 1 | cut -d: -f2)
       [ -n "$hash" ] || { echo "could not hash the admin password" >&2; exit 1; }
-      sed -i "s|@ADMIN_HASH@|$hash|" "$STATE_DIRECTORY/AdGuardHome.yaml"
+      # No sed -i: it calls fchown, which the unit's SystemCallFilter kills.
+      sed "s|@ADMIN_HASH@|$hash|" "$STATE_DIRECTORY/AdGuardHome.yaml" > "$STATE_DIRECTORY/AdGuardHome.yaml.tmp"
+      mv "$STATE_DIRECTORY/AdGuardHome.yaml.tmp" "$STATE_DIRECTORY/AdGuardHome.yaml"
     '';
   };
 
