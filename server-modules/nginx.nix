@@ -86,7 +86,7 @@ in {
       useACMEHost = "${domain}";
       forceSSL = true;
       locations."/" = {
-        proxyPass = "http://192.168.12.41:5006";
+        proxyPass = "http://192.168.12.98:5006";
       };
     };
     "switch.${domain}" = {
