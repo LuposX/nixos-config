@@ -26,6 +26,13 @@ in {
   # Enable CUPS to print documents.
   services.printing.enable = true;
 
+  # Finds network printers automatically (driverless IPP, e.g. Canon TS5300).
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true;
+  };
+
   system.autoUpgrade = {
     enable = autoUpgrade;
     dates = "04:00";
