@@ -31,7 +31,7 @@
     ../../home/programs/java
     ../../home/programs/nnn
     ../../home/programs/librewolf
-    ../../home/programs/aversion
+    # ../../home/programs/aversion
     ../../home/programs/routine
     ../../home/programs/misc
     ../../home/programs/claude-code
@@ -129,7 +129,7 @@
 
   programs.home-manager.enable = true;
 
-  services.aversion.enable = true;
+  # services.aversion.enable = true;
 
   # SSH config as plaintext: contains no secrets (hostnames, users, key
   # paths only). This host initiates connections to both servers.
