@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Podcasts</title>
+    <link rel="stylesheet" href="podcasts.css">
+  </head>
+  <body>
+    <main id="list"></main>
+    <p id="status" role="status"></p>
+    <form id="setup" hidden>
+      <label for="key">Miniflux API key (Settings → API Keys), stored only in this browser profile:</label>
+      <input id="key" type="password" autocomplete="off" required>
+      <button>Save</button>
+    </form>
+    <script src="config.js"></script>
+    <script src="podcasts.js"></script>
+  </body>
+</html>

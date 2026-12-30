@@ -8,6 +8,18 @@
   ...
 }: let
   domain = config.var.domain;
+
+  # Own extension: sends YouTube/Twitch to a local podcast picker and social
+  # media/news feeds to Miniflux. Bump "version" in detour/manifest.json when
+  # changing it, otherwise LibreWolf keeps the installed copy.
+  detour = pkgs.runCommand "detour.xpi" {nativeBuildInputs = [pkgs.zip];} ''
+    cp -r ${./detour} src
+    chmod -R u+w src
+    cd src
+    substituteInPlace manifest.json config.js --replace-fail "@miniflux@" "https://miniflux.${domain}"
+    find . -exec touch -d "1980-01-01 00:00 UTC" {} +
+    zip -qrX $out .
+  '';
 in {
   # Style both profiles; silences the stylix profileNames warning.
   # firefoxGnomeTheme injects stylix colors via userChrome/userContent.css.
@@ -154,6 +166,12 @@ in {
           id = "ether-metamask";
           pinned = false;
         };
+        # Built from ./detour. Unsigned, so it only installs in profiles with
+        # xpinstall.signatures.required = false (not the youtube profile).
+        "detour@local" = {
+          install_url = "file://${detour}";
+          installation_mode = "force_installed";
+        };
         # Not on AMO; installed from the GitHub release xpi.
         "auto-kit-login@rizecookey.net" = {
           install_url = "https://github.com/rizecookey/auto-kit-login/releases/download/v1.2.6/auto-kit-login-1.2.6-firefox.xpi";
@@ -173,6 +191,12 @@ in {
       # KA-WLAN login popup at uni never appeared. These user prefs
       # override that, so joining a hotspot opens the login page again.
       settings = {
+        # Allow the unsigned Detour extension (see ExtensionSettings).
+        "xpinstall.signatures.required" = false;
+        # Detour reads the podcast list from Miniflux, which is a LAN address;
+        # Local Network Access protection blocks that otherwise.
+        "network.lna.skip-domains" = "miniflux.${domain}";
+
         "network.captive-portal-service.enabled" = true;
         "network.connectivity-service.enabled" = true;
         # Reset the canonical URL LibreWolf blanks out.

@@ -1,0 +1,7 @@
+:root { color-scheme: light dark; }
+body { font: 17px/1.4 system-ui, sans-serif; max-width: 40rem; margin: 8vh auto; padding: 0 1rem; }
+a { display: block; padding: 1rem; margin: .6rem 0; border: 1px solid #8886; border-radius: .6rem; color: inherit; text-decoration: none; }
+a:hover, a:focus { background: #8882; }
+b { display: block; margin: .15rem 0; }
+small, #status { opacity: .7; }
+input, button { font: inherit; margin-top: .5rem; padding: .4rem .6rem; }
