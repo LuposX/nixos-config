@@ -3,82 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daily liturgy</title>
+<title>Liturgy</title>
 <style>
-@font-face{font-family:"Libertinus Serif";src:url(fonts/LibertinusSerif-Regular.otf)}
-@font-face{font-family:"Libertinus Serif";font-style:italic;src:url(fonts/LibertinusSerif-Italic.otf)}
-:root{--bg:#141a22;--fg:#dfe5ea;--dim:#8b98a5;--line:#33404d;--accent:#a9c3d6}
-body.evening{--bg:#120f12;--fg:#e2d8d2;--dim:#93867f;--line:#3a3033;--accent:#c9a48a}
+/* Fallback colours. theme.css, written by default.nix, replaces them with the system theme. */
+:root{--bg:#0d0702;--line:#3a2d22;--dim:#a68870;--fg:#f5ddcc;--accent:#fdb676;--font:"JetBrainsMono Nerd Font"}
+</style>
+<link rel="stylesheet" href="theme.css">
+<style>
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--fg);font-family:"Libertinus Serif","Linux Libertine O","EB Garamond",Georgia,serif;font-size:clamp(20px,3.1vh,30px);line-height:1.45;transition:background 2s,color 2s}
-main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 20px 84px;text-align:center}
+:root{color-scheme:dark}
+html{height:100%;font-size:clamp(16px,2.7vh,30px)}
+body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:var(--font),"JetBrainsMono Nerd Font","JetBrains Mono",monospace;line-height:1.6}
 [hidden]{display:none!important}
-html{font-size:clamp(20px,3.1vh,30px)}
-h1{font-weight:400;font-size:1.9rem;margin:0 0 .3em}
-.note{color:var(--dim);font-style:italic;font-size:.9rem;margin:0 0 1.4em}
-button,select{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:4px;padding:.35em .9em;cursor:pointer}
-select{padding:6px 10px;background:var(--bg)}
-button:hover{border-color:var(--accent)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.start{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin:18px 0 14px}
-.start button{width:13rem;padding:1.3rem 1rem;font-size:1.6rem}
-.start small{display:block;font-size:.85rem;color:var(--dim);margin-top:6px}
-.opts{display:grid;gap:8px;justify-items:start;margin-top:20px;color:var(--dim);font-size:.9rem;text-align:left}
-.opts input{accent-color:var(--accent);width:17px;height:17px;vertical-align:-2px;margin-right:6px}
-.low{display:flex;flex-wrap:wrap;gap:20px 4rem;justify-content:center;align-items:flex-start}
-#stats{margin-top:20px;color:var(--dim);font-size:.9rem;text-align:left}
-#stats b{display:block;font-weight:400;font-size:1.9rem;line-height:1.2;color:var(--fg)}
-#stats p{margin:.2em 0}
-#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;width:max-content;margin:.7em 0}
-#grid i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line)}
-#grid i.half{background:linear-gradient(90deg,var(--accent) 50%,transparent 50%);border-color:var(--accent)}
-#grid i.half.pm{background:linear-gradient(270deg,var(--accent) 50%,transparent 50%)}
-#grid i.full{background:var(--accent);border-color:var(--accent)}
-#grid i.today{outline:1.5px solid var(--dim);outline-offset:2px}
-#streak{color:var(--accent);margin-top:1.2em;font-size:1.25rem}
-#text p{margin:0 0 .15em}
-#text.long{max-width:min(92vw,40rem);text-align:left;font-size:clamp(15px,2.2vh,24px);line-height:1.42}
-#text.long p{margin-bottom:.5em;padding-left:1.2em;text-indent:-1.2em}
-#text.verse{font-size:1.25rem;line-height:1.75}
-#text.plain{max-width:32rem;font-size:1.25rem}
-#ring{width:min(56vh,70vw);height:min(56vh,70vw);opacity:.55}
-#ring circle{fill:none;stroke-width:1.6;stroke-linecap:round}
-#ring .t{stroke:var(--line)}#ring .p{stroke:var(--accent);transform:rotate(-90deg);transform-origin:center}
-#clock{color:var(--dim);font-size:1rem;margin-top:14px;font-variant-numeric:tabular-nums;min-height:1.5em}
-nav{position:fixed;inset:auto 0 0 0;display:flex;gap:10px;justify-content:center;padding:18px;background:var(--bg);transition:opacity .8s}
-body.sitting.idle nav{opacity:0}body.sitting.idle{cursor:none}
-#err{color:#e0a08a;margin-top:1em}
+main{min-height:100%;display:flex;flex-direction:column}
+.win{flex:1;width:min(30rem,100% - 2rem);margin:0 auto;padding:1rem 0;display:flex;flex-direction:column;justify-content:center;gap:.8rem}
+.win.wide{width:min(58rem,100% - 2rem)}
+fieldset{margin:0;min-width:0;border:1.5px solid var(--line);border-radius:7px;padding:.4rem .5rem .7rem}
+fieldset.on{border-color:var(--dim)}
+legend{color:var(--dim);padding:0 .6ch;margin-left:1ch}
+.on legend{color:var(--accent)}
+.row{display:flex;justify-content:space-between;gap:2ch;width:100%;padding:.05rem 1.5ch;font:inherit;text-align:left;color:var(--dim);background:none;border:0}
+button.row{cursor:pointer}
+.row.sel{background:var(--line);color:var(--accent)}
+:focus{outline:none}
+footer button:focus-visible{outline:1.5px solid var(--accent)}
+.cal{display:grid;grid-template-columns:repeat(7,3.4ch);justify-content:center;justify-items:center;align-items:center;row-gap:.35rem;color:var(--dim);padding-top:.2rem}
+.cal i{width:.72rem;height:.72rem;border-radius:50%;border:1px solid var(--dim);opacity:.6}
+.cal .half,.cal .full{--c:var(--fg);opacity:1;border-color:var(--c)}
+.cal .full{background:var(--c)}
+.cal .half{background:linear-gradient(90deg,var(--c) 50%,transparent 50%)}
+.cal .half.pm{background:linear-gradient(270deg,var(--c) 50%,transparent 50%)}
+.cal .today{--c:var(--accent);border-color:var(--accent);opacity:1}
+.cal .later{width:3px;height:3px;background:var(--dim);border:0}
+.msg{text-align:center;padding:.4rem 1ch;text-wrap:balance}
+.msg p{margin:0}.msg .dim,.hint{color:var(--dim)}.msg .hi{color:var(--accent)}
+.hint{text-align:center;margin:0}
+.words{padding:.3rem 1.5ch}
+.words p{margin:0 0 .35em;padding-left:2ch;text-indent:-2ch}
+.words.long{font-size:clamp(12px,1.6vh,18px);line-height:1.45}
+.line{height:2px;background:color-mix(in srgb,var(--line) 60%,var(--bg))}
+.line i{display:block;height:2px;width:0;background:var(--dim)}
+#clock{text-align:center;color:var(--dim);transition:opacity 1.5s}
+#err{color:#ff8f7a;text-align:center}
+footer{position:sticky;bottom:0;background:var(--bg);display:flex;flex-wrap:wrap;gap:0 1.5ch;justify-content:center;padding:.6rem;font-size:.85rem;transition:opacity 1.5s}
+footer button{font:inherit;color:var(--dim);background:none;border:0;padding:.2rem 1ch;cursor:pointer}
+footer button:hover{color:var(--fg)}
+footer b{font-weight:400;color:var(--accent)}
+body.quiet.idle footer,body.quiet.idle #clock{opacity:0}
+body.quiet.idle{cursor:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<main id="home">
-  <h1>Daily liturgy</h1>
-  <div class="start">
-    <button id="morning">Morning<small>TMI and chants</small></button>
-    <button id="evening">Evening<small>Zazen and vows</small></button>
-  </div>
-  <button id="short">Bad day: five minutes</button>
-  <div class="low"><div class="opts">
-    <label>Morning sit <select id="mMin"><option>10<option>20<option selected>30<option>45<option>60</select> minutes</label>
-    <label>Evening sit <select id="eMin"><option>10<option>15<option selected>20<option>30</select> minutes</label>
-    <label><input type="checkbox" id="voice" checked>Play the chant recordings</label>
-    <label><input type="checkbox" id="words"> Show the words of the chants</label>
-    <label><input type="checkbox" id="atone">Include the Gatha of Atonement tonight</label>
-    <button id="test">Test the bell</button>
-  </div>
-  <div id="stats"></div></div>
-</main>
-<main id="run" hidden>
-  <h1 id="title"></h1>
-  <p class="note" id="note"></p>
-  <div id="text"></div>
-  <svg id="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="47"/><circle class="p" cx="50" cy="50" r="47" pathLength="1" stroke-dasharray="1 1"/></svg>
-  <div id="clock"></div><div id="streak"></div>
-  <div id="err" role="alert"></div>
-  <nav><button id="back">Back</button><button id="pause">Pause</button><button id="next">Next</button><button id="stop">Stop</button></nav>
-</main>
+<main><div class="win" id="win"></div><div id="err" role="alert"></div><footer id="keys"></footer></main>
 <script>
 // ── The liturgy. Edit texts and order here. ──────────────────────
 const T = {
@@ -103,37 +80,36 @@ const T = {
   gatha: {title:'Evening Gatha', note:'once, slowly, on your own; then press Next', style:'verse', text:[
     'Let me respectfully remind you,','Life and death are of supreme importance.','Time swiftly passes by and opportunity is lost.','Each of us should strive to awaken…','Awaken… take heed!','Do not squander your life!']},
 };
-const say = (title,text,wait) => ({title,text:[text],style:'plain',wait});
+// Name in the list, and how often it is said.
+const LIST = {vestment:['verse of the vestment','3×'],heart:['heart sutra','1×'],immeasurables:['four immeasurables','3×'],atonement:['gatha of atonement','3×'],vows:['four bodhisattva vows','3×'],gatha:['evening gatha','1×']};
+for(const k in LIST) [T[k].short,T[k].times]=LIST[k];
+const say = (text,o={}) => ({say:text,...o});
 const bells = n => ({bells:n});
 const sit = min => ({sit:min*60});
 const PLANS = {
-  morning: () => [say('Prepare','Stand in front of your cushion, put your palms together and bow three times. Then sit down.',45),
-    bells(3), sit(+$('mMin').value), bells(1), T.vestment, T.heart, T.immeasurables, say('Finish','Stand up and bow three times. Then start your day.')],
-  evening: () => [say('Prepare','Dim the lights. Stand in front of your cushion, put your palms together and bow three times. Then sit down.',45),
-    {...say('Read','Read a few lines of Dogen or a sutta. You do not need to analyse them.'),note:'press Next when you are ready to sit'},
-    bells(3), sit(+$('eMin').value), bells(1), ...($('atone').checked?[T.atonement]:[]), T.vows, T.gatha, say('Finish','Stand up, bow three times and go to bed.')],
-  short: () => [say('Prepare','Bow once. Then sit down.',15), bells(1), sit(5), bells(1), say('Finish','Bow once.')],
+  morning: () => [say('Stand in front of your cushion, put your palms together and bow three times. Then sit down.',{wait:45}),
+    bells(3), sit(+set.mMin), bells(1), T.vestment, T.heart, T.immeasurables, say('Stand up and bow three times. Then start your day.',{finish:true})],
+  evening: () => [say('Dim the lights. Stand in front of your cushion, put your palms together and bow three times. Then sit down.',{wait:45}),
+    say('Read a few lines of Dogen or a sutta. You do not need to analyse them.',{go:'sit'}),
+    bells(3), sit(+set.eMin), bells(1), ...(set.atone?[T.atonement]:[]), T.vows, T.gatha, say('Stand up, bow three times and go to bed.',{finish:true})],
+  short: () => [say('Bow once. Then sit down.',{wait:15}), bells(1), sit(5), bells(1), say('Bow once.',{finish:true})],
 };
+const NAMES = {morning:'morning',evening:'evening',short:'bad day'};
 const BELL_GAP = 9;      // seconds between strikes
 const AFTER_BELL = 8;    // quiet seconds after the last strike before going on
-// ─────────────────────────────────────────────────────────────────
 
-const $ = id => document.getElementById(id);
-const speed = +new URLSearchParams(location.search).get('speed') || 1;   // ?speed=60 for a quick rehearsal
-const mk = n => { const a = new Audio('audio/'+n+'.mp3'); a.preload='auto'; return a; };
-const bellPool = [mk('bell'),mk('bell'),mk('bell')]; let bellN = 0;      // overlapping strikes ring out
-const chants = Object.fromEntries(Object.values(T).filter(t=>t.audio).map(t=>[t.audio,mk(t.audio)]));
-let plan=[], at=0, paused=false, left=0, total=0, last=0, strikes=0, playing=null, lock=null, idleT;
-
-const fail = () => $('err').textContent = 'The sound could not play. Check the audio folder, then press Next to go on.';
-const play = a => { a.currentTime=0; return a.play().catch(e=>{ if(e.name!=='AbortError') fail(); }); };
-const ring = () => play(bellPool[bellN++ % bellPool.length]);
-const fmt = s => { s=Math.ceil(s); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
-async function keepAwake(){ try{ lock = await navigator.wakeLock?.request('screen'); }catch{} }
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden && plan.length) keepAwake(); });
+// ── Settings, remembered except for tonight's atonement ──────────
+const set = {mMin:'30',eMin:'20',voice:true,words:false,atone:false};
+const LENGTHS = {mMin:['10','20','30','45','60'],eMin:['10','15','20','30']};
+for(const k of ['mMin','eMin','voice','words']) try{ const v=localStorage.getItem(k); if(v!==null) set[k]=typeof set[k]==='boolean'?v==='true':v; }catch{}
+function change(k,dir){
+  if(LENGTHS[k]){ const l=LENGTHS[k]; set[k]=l[(l.indexOf(set[k])+dir+l.length)%l.length]; } else set[k]=!set[k];
+  if(k!=='atone') try{ localStorage.setItem(k,set[k]); }catch{}
+}
 
 // ── Record of sits ───────────────────────────────────────────────
 // {'2026-12-30': {am: minutes, pm: minutes}}. A sit before 4 in the morning belongs to the day before.
+let warn='';
 const DAY_START=4;
 const key = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dayOf = (now=new Date()) => { const d=new Date(now); if(d.getHours()<DAY_START) d.setDate(d.getDate()-1); d.setHours(12,0,0,0); return d; };
@@ -142,76 +118,135 @@ const load = () => { try{ return JSON.parse(localStorage.getItem('sits'))||{}; }
 function record(kind,min,now=new Date()){
   const h=now.getHours(), slot = kind==='morning'?'am':kind==='evening'?'pm':(h>=DAY_START&&h<14?'am':'pm');
   const all=load(), k=key(dayOf(now)); (all[k]??={})[slot]=(all[k][slot]||0)+min;
-  try{ localStorage.setItem('sits',JSON.stringify(all)); }catch{ $('err').textContent='This sit could not be saved.'; }
+  try{ localStorage.setItem('sits',JSON.stringify(all)); }catch{ warn='this sit could not be saved'; }
 }
 // Days in a row up to today. Today only adds to the streak; it cannot break it until it is over.
 function streak(all,ok,now=new Date()){ let d=dayOf(now), n=0; if(!ok(all[key(d)])) d=shift(d,-1); while(ok(all[key(d)])){ n++; d=shift(d,-1); } return n; }
 function longest(all,ok){ let best=0,n=0,prev=null; for(const k of Object.keys(all).filter(k=>ok(all[k])).sort()){ const d=new Date(k+'T12:00'); n=prev&&key(shift(prev,1))===k?n+1:1; best=Math.max(best,n); prev=d; } return best; }
 const any=s=>!!(s&&(s.am||s.pm)), both=s=>!!(s&&s.am&&s.pm), days=n=>n+(n===1?' day':' days');
-function showStats(now=new Date()){
-  const all=load(), n=streak(all,any,now), full=streak(all,both,now), v=Object.values(all);
-  const sits=v.reduce((a,s)=>a+!!s.am+!!s.pm,0), min=v.reduce((a,s)=>a+(s.am||0)+(s.pm||0),0), t=dayOf(now);
-  const first=shift(t,-((t.getDay()+6)%7)-21); let dots='';
-  for(let d=first;key(d)<=key(t);d=shift(d,1)){ const s=all[key(d)]; const what=both(s)?'morning and evening':any(s)?(s.am?'morning':'evening'):'no sit';
-    dots+=`<i class="${both(s)?'full':any(s)?'half'+(s.pm?' pm':''):''}${key(d)===key(t)?' today':''}" title="${key(d)}: ${what}"></i>`; }
-  $('stats').innerHTML=`<b>${n?days(n)+' in a row':'Start your streak today'}</b><p>Morning and evening both: ${days(full)} in a row</p><p>Longest streak: ${days(longest(all,any))}</p><div id="grid" aria-label="Last four weeks, Monday to Sunday">${dots}</div><p>${sits} ${sits===1?'sit':'sits'}, ${min<60?min+' minutes':(min/60).toFixed(1)+' hours'} in total</p>`;
-}
-function finishLine(){ const all=load(), n=streak(all,any), s=all[key(dayOf())]; if(!any(s)) return '';
-  return days(n)+' in a row'+(both(s)?', morning and evening both done today':''); }
-let kindNow='';
 
-function start(kind){ kindNow=kind;
-  document.body.classList.toggle('evening', kind==='evening');
-  plan=PLANS[kind](); $('home').hidden=true; $('run').hidden=false; keepAwake(); go(0);
+// ── Screens ──────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const el = (tag,cls,...kids) => { const e=document.createElement(tag); if(cls) e.className=cls; e.append(...kids); return e; };
+const panel = (title,on,...kids) => el('fieldset',on?'on':'',el('legend','',title),...kids);
+const row = (l,r,sel) => el('div','row'+(sel?' sel':''),el('span','',l),el('span','',r));
+const keys = list => $('keys').replaceChildren(...list.filter(Boolean).map(([k,label,fn])=>{ const b=el('button','',el('b','',k),' '+label); b.onclick=()=>{ b.blur(); fn(); }; return b; }));
+let sel=null, inSettings=false, items=[];
+
+function calendar(all,now=new Date()){
+  const t=dayOf(now), first=shift(t,-((t.getDay()+6)%7)-21), c=el('div','cal',...[...'mtwtfss'].map(l=>el('span','',l)));
+  c.setAttribute('role','img'); c.setAttribute('aria-label','Your sits in the last four weeks');
+  for(let j=0;j<28;j++){ const d=shift(first,j), k=key(d), s=all[k], later=k>key(t);
+    const e=el('i',later?'later':(both(s)?'full':any(s)?'half'+(s.pm?' pm':''):'')+(k===key(t)?' today':''));
+    if(!later) e.title=k+': '+(both(s)?'morning and evening':any(s)?(s.am?'morning':'evening'):'no sit'); c.append(e); }
+  return c;
 }
+function showHome(now=new Date()){
+  const all=load(), today=all[key(dayOf(now))]||{}, h=now.getHours(), n=streak(all,any,now);
+  if(inSettings) items=[
+      ['morning sit',set.mMin+' min',d=>change('mMin',d)],['evening sit',set.eMin+' min',d=>change('eMin',d)],
+      ['chant recordings',set.voice?'on':'off',d=>change('voice',d)],['show the words',set.words?'on':'off',d=>change('words',d)],
+      ['atonement tonight',set.atone?'on':'off',d=>change('atone',d)],['test the bell','',()=>ring()]];
+  else items=[
+      ['morning',today.am?'done':set.mMin+' min',()=>start('morning')],['evening',today.pm?'done':set.eMin+' min',()=>start('evening')],['bad day','5 min',()=>start('short')]];
+  if(sel===null) sel=inSettings?0:(h>=DAY_START&&h<14?0:1);
+  const list=items.map(([l,r,fn],i)=>{ const b=el('button','row',el('span','',l),el('span','',r)); b.onfocus=()=>pick(i); b.onmouseenter=()=>b.focus();
+    b.onclick=()=>{ fn(1); if(inSettings) showHome(); }; return b; });
+  $('win').className='win'; $('win').replaceChildren(panel(inSettings?'settings':'sit',true,...list),
+    ...(inSettings?[]:[panel(n?days(n)+' in a row':'begin today',false,calendar(all,now))]));
+  keys(inSettings?[['↑↓','choose',()=>move(1)],['←→','change',()=>turn(1)],['esc','back',toggleSettings]]
+    :[['↑↓','choose',()=>move(1)],['enter','begin',()=>items[sel][2](1)],['s','settings',toggleSettings]]);
+  list[sel].focus();
+}
+function pick(i){ sel=i; document.querySelectorAll('button.row').forEach((b,j)=>b.classList.toggle('sel',j===i)); }
+function move(d){ document.querySelectorAll('button.row')[(sel+d+items.length)%items.length].focus(); }
+function turn(d){ if(inSettings&&sel<5){ items[sel][2](d); showHome(); } }
+function toggleSettings(){ inSettings=!inSettings; sel=null; showHome(); }
+
+function showStep(){
+  const s=plan[at], quiet=s.sit||s.bells, out=[]; let wide=false;
+  if(quiet){ out.push(el('div','line',el('i')),Object.assign(el('div'),{id:'clock',textContent:'\u00a0'})); }
+  else if(s.say){
+    const m=el('div','msg',el('p','',s.say)); if(s.wait) m.append(Object.assign(el('p','dim'),{id:'clock'}));
+    out.push(panel(NAMES[kindNow],true,m));
+    if(s.finish){ const all=load(), t=all[key(dayOf())]; if(any(t)) out.push(panel('streak',false,el('div','msg',el('p','hi',days(streak(all,any))+' in a row'),...(both(t)?[el('p','dim','morning and evening both done')]:[])))); }
+  } else {
+    const nx=plan[at+1], pv=plan[at-1], rows=[pv?.short?row(pv.short,'✓'):row(kindNow==='evening'?'zazen':'sitting','✓'),row(s.short,s.times,true)];
+    if(nx?.short) rows.push(row(nx.short,nx.times));
+    out.push(panel(NAMES[kindNow],true,...rows));
+    if(set.words){ wide=s.style==='long'; out.push(panel('words',false,el('div','words '+s.style,...s.text.map(l=>el('p','',l))))); }
+    if(!playing) out.push(el('p','hint','on your own, then press enter'));
+  }
+  $('win').className='win'+(wide?' wide':''); $('win').replaceChildren(...out); showKeys();
+}
+function showKeys(){
+  const s=plan[at];
+  if(s.finish) return keys([['enter','done',home]]);
+  const own=!left&&!playing;
+  keys([own?['enter',s.go||'next',next]:['space',paused?'resume':'pause',togglePause], at>0&&['←','back',back], !own&&['→','next',next], ['esc','stop',home]]);
+}
+
+// ── Running it ───────────────────────────────────────────────────
+const speed = +new URLSearchParams(location.search).get('speed') || 1;   // ?speed=60 for a quick rehearsal; not recorded
+const mk = n => { const a = new Audio('audio/'+n+'.mp3'); a.preload='auto'; return a; };
+const bellPool = [mk('bell'),mk('bell'),mk('bell')]; let bellN = 0;      // overlapping strikes ring out
+const chants = Object.fromEntries(Object.values(T).filter(t=>t.audio).map(t=>[t.audio,mk(t.audio)]));
+let plan=[], at=0, paused=false, left=0, total=0, last=0, strikes=0, playing=null, lock=null, idleT, kindNow='';
+
+const fail = () => $('err').textContent = 'The sound could not play. Check the audio folder, then press → to go on.';
+const play = a => { a.currentTime=0; return a.play().catch(e=>{ if(e.name!=='AbortError') fail(); }); };
+const ring = () => play(bellPool[bellN++ % bellPool.length]);
+const fmt = s => { s=Math.ceil(s); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+async function keepAwake(){ try{ lock = await navigator.wakeLock?.request('screen'); }catch{} }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && plan.length) keepAwake(); });
+
+function start(kind){ kindNow=kind; plan=PLANS[kind](); keepAwake(); go(0); }
 function hush(){ if(playing){ playing.onended=null; playing.pause(); playing=null; } }
+const next=()=>go(at+1), back=()=>go(at-1);
 function go(i){
   hush(); if(i<0) i=0; if(i>=plan.length) return home();
-  at=i; paused=false; left=total=0; strikes=0; const s=plan[i];
-  const quiet = s.sit||s.bells;
-  $('err').textContent=''; $('clock').textContent='';
-  $('title').textContent = quiet ? '' : s.title; $('note').textContent = s.note||'';
-  $('note').hidden=!s.note; $('title').hidden=!!quiet;
-  $('text').className=s.style||''; $('text').replaceChildren(...(s.style==='plain'||$('words').checked ? s.text||[] : []).map(l=>{const p=document.createElement('p');p.textContent=l;return p;}));
-  $('ring').style.display = quiet?'':'none'; $('ring').querySelector('.p').style.strokeDashoffset=1;
-  document.body.classList.toggle('sitting',!!quiet); wake();
-  $('next').textContent = i===plan.length-1?'Done':'Next'; $('pause').textContent='Pause';
+  at=i; paused=false; left=total=0; strikes=0; const s=plan[i]; $('err').textContent=warn; warn='';
   if(s.sit) left=total=s.sit;
   else if(s.wait) left=total=s.wait;
   else if(s.bells){ strikes=s.bells-1; ring(); left = strikes?BELL_GAP:AFTER_BELL; }
-  else if(s.audio && $('voice').checked){ playing=chants[s.audio]; playing.playbackRate=speed>1?Math.min(speed,16):1; playing.onended=()=>go(at+1); play(playing); }
-  $('pause').hidden = !(left||playing);
-  if(s.audio && !playing) { $('note').textContent += ', on your own; then press Next'; }
-  $('streak').textContent = s.title==='Finish'?finishLine():'';
-  last=Date.now();
+  else if(s.audio && set.voice){ playing=chants[s.audio]; playing.playbackRate=speed>1?Math.min(speed,16):1; playing.onended=next; play(playing); }
+  document.body.classList.toggle('quiet',!!(s.sit||s.bells||playing)); wake();
+  last=Date.now(); showStep(); draw();
+}
+function draw(){
+  const s=plan[at], c=$('clock'); if(!c) return;
+  if(s.sit){ c.textContent=fmt(Math.max(0,left)); document.querySelector('.line i').style.width=(1-Math.max(0,left/total))*100+'%'; }
+  else if(s.wait) c.textContent='bell in '+fmt(Math.max(0,left));
 }
 // Wall-clock based, so a throttled background tab still keeps time.
 setInterval(()=>{
   const now=Date.now(), dt=(now-last)/1000*speed; last=now;
   if(!plan.length||paused||!left) return;
-  left-=dt; const s=plan[at];
-  if(s.sit){ $('clock').textContent=fmt(Math.max(0,left)); $('ring').querySelector('.p').style.strokeDashoffset=Math.max(0,left/total); }
-  else if(s.wait) $('clock').textContent='The bell rings in '+fmt(Math.max(0,left));
-  if(left<=0){ if(s.sit&&speed===1) record(kindNow,s.sit/60); if(s.bells&&strikes>0){ strikes--; ring(); left=strikes?BELL_GAP:AFTER_BELL; } else go(at+1); }
+  left-=dt; const s=plan[at]; draw();
+  if(left<=0){ if(s.sit&&speed===1) record(kindNow,s.sit/60); if(s.bells&&strikes>0){ strikes--; ring(); left=strikes?BELL_GAP:AFTER_BELL; } else next(); }
 },200);
 function togglePause(){
-  if($('pause').hidden) return; paused=!paused; last=Date.now(); $('pause').textContent=paused?'Resume':'Pause';
+  if(!left&&!playing) return; paused=!paused; last=Date.now(); showKeys();
   if(playing) paused?playing.pause():playing.play().catch(fail);
 }
-function home(){ hush(); bellPool.forEach(b=>{ if(at<plan.length-1) b.pause(); }); plan=[]; lock?.release().catch(()=>{}); lock=null;
-  document.body.className=''; $('run').hidden=true; $('home').hidden=false; showStats(); }
+function home(){ hush(); if(at<plan.length-1) bellPool.forEach(b=>b.pause()); plan=[]; lock?.release().catch(()=>{}); lock=null;
+  document.body.className=''; $('err').textContent=''; sel=null; inSettings=false; showHome(); }
 function wake(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT=setTimeout(()=>document.body.classList.add('idle'),4000); }
 
-for(const k of Object.keys(PLANS)) $(k).onclick=()=>start(k);
-$('back').onclick=()=>go(at-1); $('next').onclick=()=>go(at+1); $('pause').onclick=togglePause; $('stop').onclick=home; $('test').onclick=ring;
 addEventListener('mousemove',wake); addEventListener('touchstart',wake);
-addEventListener('keydown',e=>{ wake(); if(!plan.length) return;
-  if(e.key===' '){ e.preventDefault(); togglePause(); } else if(e.key==='ArrowRight') go(at+1); else if(e.key==='ArrowLeft') go(at-1); else if(e.key==='Escape') home(); });
-addEventListener('keyup',e=>{ if(e.key===' '&&plan.length) e.preventDefault(); });
-// Remember lengths and the recording choice; atonement is chosen each night.
-for(const id of ['mMin','eMin','voice','words']){ const el=$(id), k=el.type==='checkbox'?'checked':'value'; try{ const v=localStorage.getItem(id); if(v!==null) el[k]=k==='checked'?v==='true':v; }catch{} el.onchange=()=>{ try{localStorage.setItem(id,el[k]);}catch{} }; }
-showStats();
-addEventListener('focus',()=>{ if(!plan.length) showStats(); });
+addEventListener('keydown',e=>{
+  wake(); if(e.ctrlKey||e.altKey||e.metaKey) return; const k=e.key, on=e.target.closest?.('button'), press=k==='Enter'||k===' ';
+  if(e.repeat&&press) return e.preventDefault();   // a held key must not run through the steps
+  if(on&&press) return;                            // the focused row or button handles it
+  let fn;
+  if(plan.length){ const own=!left&&!playing;
+    fn = k===' '?togglePause : k==='Enter'?(own?next:()=>{}) : {ArrowRight:next,l:next,ArrowLeft:back,h:back,Escape:home}[k]; }
+  else fn = {ArrowDown:()=>move(1),j:()=>move(1),ArrowUp:()=>move(-1),k:()=>move(-1),ArrowRight:()=>turn(1),l:()=>turn(1),ArrowLeft:()=>turn(-1),h:()=>turn(-1),
+    s:toggleSettings,b:()=>ring(),Escape:()=>inSettings&&toggleSettings(),Enter:()=>move(0)}[k];
+  if(fn){ e.preventDefault(); fn(); }
+});
+addEventListener('focus',e=>{ if(e.target===window&&!plan.length) showHome(); });
+showHome();
 </script>
 </body>
 </html>

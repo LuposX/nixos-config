@@ -4,6 +4,7 @@
 #
 # Sits are saved in ~/.local/share/liturgy-browser, not in this repo.
 {
+  config,
   lib,
   pkgs,
   pkgsStable,
@@ -38,12 +39,26 @@
     };
   };
 
+  # The page follows the system theme (stylix).
+  theme = let
+    c = config.lib.stylix.colors;
+  in
+    pkgs.writeText "theme.css" ''
+      :root {
+        --bg: #${c.base00};
+        --line: #${c.base02};
+        --dim: #${c.base03};
+        --fg: #${c.base05};
+        --accent: #${c.base09};
+        --font: "${config.stylix.fonts.monospace.name}";
+      }
+    '';
+
   site = pkgs.runCommandLocal "liturgy" {nativeBuildInputs = [pkgs.ffmpeg-headless];} ''
-    mkdir -p $out/audio $out/fonts
+    mkdir -p $out/audio
     cp ${./index.html} $out/index.html
+    cp ${theme} $out/theme.css
     cp ${./bell.mp3} $out/audio/bell.mp3
-    find ${pkgs.libertinus} \( -name 'LibertinusSerif-Regular.otf' -o -name 'LibertinusSerif-Italic.otf' \) -exec cp {} $out/fonts/ \;
-    test -e $out/fonts/LibertinusSerif-Regular.otf
     ${lib.concatStrings (lib.mapAttrsToList (name: c: ''
         # Same loudness for every chant.
         ffmpeg -v error -i ${c.src} -vn -t ${c.length} -af loudnorm=I=-20:TP=-2 \
