@@ -67,20 +67,69 @@
       chants)}
   '';
 
-  # Keeps the laptop awake with ./home/scripts/caffeine while the window is open.
+  # While the window is open: laptop stays awake (./home/scripts/caffeine) and
+  # notifications are silenced. Both go back to what they were when it closes.
+  # `liturgy --cue morning` (or evening) is what the daily routine runs (./home/programs/routine).
   liturgy = pkgs.writeShellApplication {
     name = "liturgy";
-    runtimeInputs = [pkgsStable.ungoogled-chromium];
+    runtimeInputs = [pkgsStable.ungoogled-chromium pkgs.util-linux pkgs.jq];
     text = ''
-      if [ "$(caffeine-status)" = 0 ] && caffeine; then trap caffeine EXIT; fi
-      chromium --app="file://${site}/index.html" \
+      # Login shells may lack this, and noctalia msg needs it.
+      if [ -z "''${WAYLAND_DISPLAY:-}" ]; then
+        WAYLAND_DISPLAY="$(systemctl --user show-environment | sed -n 's/^WAYLAND_DISPLAY=//p')"
+        export WAYLAND_DISPLAY
+      fi
+
+      # Only one at a time; the routine also waits for this lock before showing a cue.
+      exec 9>"$XDG_RUNTIME_DIR/liturgy.lock"
+      if ! flock -n 9; then
+        id="$(niri msg --json windows | jq -r 'first(.[] | select(.title == "Liturgy") | .id) // empty')"
+        [ -z "$id" ] || niri msg action focus-window --id "$id"
+        exit 0
+      fi
+
+      awake=0 silenced=0
+      restore() {
+        if [ "$awake" = 1 ] && [ "$(caffeine-status)" = 1 ]; then caffeine || true; fi
+        if [ "$silenced" = 1 ]; then noctalia msg notification-dnd-set off || true; fi
+      }
+      trap restore EXIT
+      if [ "$(caffeine-status)" = 0 ] && caffeine; then awake=1; fi
+      if [ "$(noctalia msg notification-dnd-status)" = off ] && noctalia msg notification-dnd-set on; then silenced=1; fi
+
+      # Your own chants: tell the page which files are there.
+      own="$HOME/Music/liturgy"
+      if [ ! -d "$own" ]; then
+        mkdir -p "$own"
+        cp --no-preserve=mode ${./own-chants.txt} "$own/README.txt"
+      fi
+      texts='{}' audio='{}'
+      shopt -s nullglob nocaseglob
+      for f in "$own"/*.txt; do
+        name="$(basename "''${f%.*}")"
+        [ "$name" = README ] || texts="$(jq -c --arg n "$name" --rawfile t "$f" '.[$n] = $t' <<<"$texts")"
+      done
+      for f in "$own"/*.{mp3,m4a,ogg,opus,flac,wav}; do
+        audio="$(jq -c --arg n "$(basename "''${f%.*}")" --arg f "$(basename "$f")" '.[$n] = $f' <<<"$audio")"
+      done
+      custom="$XDG_RUNTIME_DIR/liturgy-custom.js"
+      printf 'CUSTOM=%s;\n' "$(jq -nc --arg dir "$own" --argjson texts "$texts" --argjson audio "$audio" '$ARGS.named')" >"$custom"
+
+      url="file://${site}/index.html?custom=$custom"
+      args=()
+      if [ "''${1:-}" = --cue ]; then
+        url="$url&cue=''${2:-morning}"
+        args+=(--start-fullscreen)
+      fi
+      chromium --app="$url" "''${args[@]}" \
         --user-data-dir="''${XDG_DATA_HOME:-$HOME/.local/share}/liturgy-browser" \
         --no-first-run --no-default-browser-check \
-        --autoplay-policy=no-user-gesture-required >/dev/null 2>&1
+        --autoplay-policy=no-user-gesture-required >/dev/null 2>&1 9>&- || true
     '';
   };
 in {
   home.packages = [liturgy];
+  programs.noctalia.extraPackages = [liturgy]; # for the routine's cues
 
   xdg.desktopEntries.liturgy = {
     name = "Liturgy";

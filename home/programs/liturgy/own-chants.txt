@@ -1,0 +1,38 @@
+Your own chants for Liturgy
+===========================
+
+Put files in this folder, then close Liturgy and open it again.
+No rebuild needed. Removing a file brings the original back.
+
+
+Replace the sound of something
+------------------------------
+Name the audio file like this (mp3, m4a, ogg, opus, flac or wav):
+
+  bell            the bell
+  vestment        verse of the vestment
+  heart-sutra     heart sutra
+  immeasurables   four immeasurables
+  atonement       gatha of atonement
+  vows            four bodhisattva vows
+  evening-gatha   evening gatha
+
+For example: evening-gatha.mp3
+
+
+Replace the words
+-----------------
+Same names, but as a text file, for example vows.txt.
+First line: the name. Second line, if you like: how often. Then the words.
+
+  Four Great Vows
+  3x
+  Sentient beings are numberless; I vow to save them all.
+  ...
+
+
+Add a new chant
+---------------
+Use any other name, for example metta.mp3, metta.txt or both.
+Then turn it on in Liturgy: s (settings), arrange morning or evening.
+Without a recording, Liturgy waits while you chant on your own.
