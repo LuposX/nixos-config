@@ -170,8 +170,7 @@ in {
         # xpinstall.signatures.required = false (not the youtube profile).
         "detour@local" = {
           install_url = "file://${detour}";
-          # Not force_installed, so it can be switched off in about:addons.
-          installation_mode = "normal_installed";
+          installation_mode = "force_installed";
         };
         # Not on AMO; installed from the GitHub release xpi.
         "auto-kit-login@rizecookey.net" = {
