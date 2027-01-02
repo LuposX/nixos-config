@@ -121,7 +121,7 @@ const PLANS = {
     ...parts('morning',()=>sitting(+set.mMin,set.walk==='both')), say('Stand up and bow three times. Then start your day.',{finish:true})],
   evening: () => [say('Dim the lights. Stand in front of your cushion, put your palms together and bow three times. Then sit down.',{wait:+set.settle}),
     ...parts('evening',()=>sitting(+set.eMin,set.walk!=='off')), say('Stand up, bow three times and go to bed.',{finish:true})],
-  short: () => [say('Bow once. Then sit down.',{wait:15}), bells(1), sit(5), bells(1), say('Bow once.',{finish:true})],
+  short: () => [say('Bow once. Then sit down.',{wait:15}), bells(1), sit(+set.sMin), bells(1), say('Bow once.',{finish:true})],
 };
 const parts = (kind,sits) => { const on=arrangement(kind).filter(([id,x])=>x||(id==='atonement'&&kind==='evening'&&set.atone)).map(([id])=>id);
   return on.flatMap((id,i)=>id==='sit'?sits():id==='read'?[say('Read a few lines of Dogen or a sutta. You do not need to analyse them.',{go:on[i+1]==='sit'?'sit':'next'})]:[T[id]]); };
@@ -138,9 +138,9 @@ const BELL_GAP = 9;      // seconds between strikes
 const AFTER_BELL = 8;    // quiet seconds after the last strike before going on
 
 // ── Settings, remembered except for tonight's atonement ──────────
-const set = {mMin:'30',eMin:'20',walk:'off',settle:'45',voice:true,words:false,atone:false,bellVol:'100',chantVol:'100'};
+const set = {mMin:'30',eMin:'20',sMin:'5',walk:'off',settle:'45',voice:true,words:false,atone:false,bellVol:'100',chantVol:'100'};
 const VOLUMES = ['10','20','30','40','50','60','70','80','90','100'];
-const CHOICES = {mMin:['10','20','30','45','60'],eMin:['10','15','20','30','40','60'],walk:['off','evening','both'],settle:['30','45','60','90'],bellVol:VOLUMES,chantVol:VOLUMES};
+const CHOICES = {mMin:['10','20','30','45','60'],eMin:['10','15','20','30','40','60'],sMin:['5','10','15','20'],walk:['off','evening','both'],settle:['30','45','60','90'],bellVol:VOLUMES,chantVol:VOLUMES};
 for(const k in set) if(k!=='atone') try{ const v=localStorage.getItem(k); if(v===null) continue;
   if(typeof set[k]==='boolean') set[k]=v==='true'; else if(CHOICES[k].includes(v)) set[k]=v; }catch{}
 // Next value in a list. Arrows stop at the ends of a volume, so it never jumps from quiet to loud.
@@ -192,7 +192,7 @@ function showHome(now=new Date()){
   const all=load(), today=all[key(dayOf(now))]||{}, h=now.getHours(), n=streak(all,any,now);
   const opt=(label,k,unit='')=>[label,typeof set[k]==='boolean'?(set[k]?'on':'off'):set[k]+unit,d=>change(k,d),true];   // true: ←→ change it
   const kind=view.startsWith('arrange:')&&view.slice(8); let title;
-  if(view==='settings'){ title='settings'; items=[opt('morning sit','mMin',' min'),opt('evening sit','eMin',' min'),opt('walking, from '+WALK_FROM+' min','walk'),opt('time to settle','settle',' sec'),
+  if(view==='settings'){ title='settings'; items=[opt('morning sit','mMin',' min'),opt('evening sit','eMin',' min'),opt('bad day sit','sMin',' min'),opt('walking, from '+WALK_FROM+' min','walk'),opt('time to settle','settle',' sec'),
       opt('chant recordings','voice'),opt('show the words','words'),opt('atonement tonight','atone'),opt('bell volume','bellVol','%'),opt('chant volume','chantVol','%'),['arrange morning','›',()=>open('arrange:morning')],['arrange evening','›',()=>open('arrange:evening')]]; }
   else if(kind){ title='arrange '+kind; items=arrangement(kind).map(([id,x],i,a)=>[id==='sit'?sitName(kind):id==='read'?'reading':T[id].short,id==='sit'?'always':x?'on':'off',
       ()=>{ if(id!=='sit') arrange(kind,i,a=>{ a[i][1]=x?0:1; }); },true,
@@ -202,7 +202,7 @@ function showHome(now=new Date()){
     items=[['day',label,d=>{ hand.ago=Math.min(6,Math.max(0,hand.ago-d)); },true],['time',hand.slot==='am'?'morning':'evening',()=>{ hand.slot=hand.slot==='am'?'pm':'am'; },true],
       ['length',hand.min+' min',d=>{ hand.min=step(MINUTES,hand.min,d,true); },true],
       [had?'replace the '+had+' min saved':'save','',()=>{ setSit(k,hand.slot,+hand.min); open('home'); }],...(had?[['remove it','',()=>{ setSit(k,hand.slot,0); open('home'); }]]:[])]; }
-  else { title='sit'; items=[['morning',today.am?'done':set.mMin+' min',()=>start('morning')],['evening',today.pm?'done':set.eMin+' min',()=>start('evening')],['bad day','5 min',()=>start('short')]]; }
+  else { title='sit'; items=[['morning',today.am?'done':set.mMin+' min',()=>start('morning')],['evening',today.pm?'done':set.eMin+' min',()=>start('evening')],['bad day',set.sMin+' min',()=>start('short')]]; }
   if(sel===null) sel=view!=='home'?0:CUE?(CUE==='morning'?0:1):(h>=DAY_START&&h<14?0:1);
   sel=Math.min(sel,items.length-1);
   const list=items.map(([l,r,fn,adj],i)=>{ const b=el('button','row',el('span','',l),el('span','',r)); b.onfocus=()=>pick(i); b.onmouseenter=()=>b.focus();
